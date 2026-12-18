@@ -1,6 +1,7 @@
 # F1 Dashboard
 
 A Formula 1 fan dashboard for any season, styled like a broadcast timing tower: championship standings, the race calendar and results, and history pages for every constructor and driver.
+https://f1-dashboard-vt.vercel.app/overview
 
 ![Overview](screenshots/overview.png)
 
