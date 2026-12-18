@@ -13,10 +13,14 @@ export default {
   loadingOutline: "Loading the outline",
   hints: {
     title: "Hints",
-    country: "Country",
-    firstYear: "First Grand Prix",
-    start: "Start/finish line",
-    startShown: "Marked on the outline",
+    era: "Era",
+    eraValue: "First GP in the {decade}s · last raced {year}",
+    length: "Lap length",
+    lengthValue: "{km} km",
+    start: "Start/finish and direction",
+    startValue: "{direction}, marked on the outline",
+    clockwise: "Clockwise",
+    anticlockwise: "Anticlockwise",
     locked: { one: "Unlocks after {n} more miss", other: "Unlocks after {n} more misses" },
   },
   guess: {

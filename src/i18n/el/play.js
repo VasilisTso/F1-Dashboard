@@ -13,10 +13,14 @@ export default {
   loadingOutline: "Φόρτωση της χάραξης",
   hints: {
     title: "Βοήθειες",
-    country: "Χώρα",
-    firstYear: "Πρώτο Grand Prix",
-    start: "Γραμμή εκκίνησης/τερματισμού",
-    startShown: "Σημειωμένη στη χάραξη",
+    era: "Εποχή",
+    eraValue: "Πρώτο GP τη δεκαετία του {decade} · τελευταίος αγώνας {year}",
+    length: "Μήκος γύρου",
+    lengthValue: "{km} km",
+    start: "Εκκίνηση και φορά",
+    startValue: "{direction}, σημειωμένη στη χάραξη",
+    clockwise: "Δεξιόστροφη",
+    anticlockwise: "Αριστερόστροφη",
     locked: { one: "Ξεκλειδώνει μετά από {n} ακόμη λάθος", other: "Ξεκλειδώνει μετά από {n} ακόμη λάθη" },
   },
   guess: {

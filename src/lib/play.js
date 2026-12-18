@@ -5,8 +5,23 @@ import META from "../data/circuitMeta.json";
 export const CIRCUITS = META;
 export const CIRCUIT_IDS = Object.keys(META).sort();
 export const MAX_GUESSES = 5;
-// Wrong guesses after which each hint unlocks.
-export const HINT_AFTER = { country: 2, firstYear: 3, start: 4 };
+// Wrong guesses after which each hint unlocks. The hints describe the track, not where it is: the
+// distance feedback already locates it, and a country could be typed straight into the search.
+export const HINT_AFTER = { era: 2, length: 3, start: 4 };
+
+export const decadeOf = (year) => Math.floor(year / 10) * 10;
+
+// Racing direction from a layout path. The path runs in the racing direction, and in SVG
+// coordinates (y down) a positive shoelace area means clockwise on screen.
+export function isClockwise(d) {
+  const pts = [...d.matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  let area = 0;
+  pts.forEach(([x1, y1], i) => {
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    area += x1 * y2 - x2 * y1;
+  });
+  return area > 0;
+}
 
 const DAY_MS = 86_400_000;
 // UTC day the daily puzzle started; puzzle #1 was played on it.

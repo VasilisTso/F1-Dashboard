@@ -14,6 +14,8 @@ import { countryFlag } from "../lib/countries";
 import {
   CIRCUITS,
   HINT_AFTER,
+  decadeOf,
+  isClockwise,
   MAX_GUESSES,
   compass,
   currentStreak,
@@ -46,6 +48,18 @@ function usePlace() {
 
 // ---- Outline ---------------------------------------------------------------
 
+// The circuit's layout file (shared cache with CircuitMap); undefined until it loads.
+function useLayout(id) {
+  const load = circuitLayout(id);
+  return useQuery({
+    queryKey: ["circuitLayout", id],
+    queryFn: load,
+    enabled: !!load,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  }).data;
+}
+
 // The track drawn as one dash of a repeating pattern (pathLength 100): the dash grows with each
 // guess from a seeded point on the lap, forwards or backwards, and covers the whole loop once the
 // game is over. Growing backwards moves the dash's start while its end stays put; dasharray and
@@ -53,14 +67,7 @@ function usePlace() {
 function Outline({ id, salt, fraction, showStart, done }) {
   const { t } = useI18n();
   const reduce = useReducedMotion();
-  const load = circuitLayout(id);
-  const { data } = useQuery({
-    queryKey: ["circuitLayout", id],
-    queryFn: load,
-    enabled: !!load,
-    staleTime: Infinity,
-    gcTime: Infinity,
-  });
+  const data = useLayout(id);
   const shown = fraction * 100;
   const { offset, reverse } = revealStart(id, salt);
   const from = reverse ? offset * 100 - shown : offset * 100;
@@ -91,15 +98,18 @@ function Outline({ id, salt, fraction, showStart, done }) {
             }}
           />
           {(showStart || done) && (
-            <line
-              x1={-TICK / 2}
-              x2={TICK / 2}
-              transform={`translate(${data.start[0]} ${data.start[1]}) rotate(${data.start[2] + 90})`}
+            // Start/finish line across the track, and a chevron just past it pointing the way the cars go.
+            <g
+              transform={`translate(${data.start[0]} ${data.start[1]}) rotate(${data.start[2]})`}
               className="stroke-accent-ink"
+              fill="none"
               strokeWidth={4}
               strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
+              strokeLinejoin="round"
+            >
+              <line y1={-TICK / 2} y2={TICK / 2} vectorEffect="non-scaling-stroke" />
+              <path d={`M${TICK * 0.45} ${-TICK * 0.22}L${TICK * 0.7} 0L${TICK * 0.45} ${TICK * 0.22}`} vectorEffect="non-scaling-stroke" />
+            </g>
           )}
         </svg>
       ) : (
@@ -117,13 +127,21 @@ function Outline({ id, salt, fraction, showStart, done }) {
 // ---- Hints -----------------------------------------------------------------
 
 function Hints({ id, wrong, done }) {
-  const { t } = useI18n();
-  const labels = useDataLabels();
+  const { t, fmt } = useI18n();
+  const layout = useLayout(id);
   const c = CIRCUITS[id];
   const hints = [
-    { key: "country", value: `${countryFlag(c.country)} ${labels.country(c.country)}`.trim() },
-    { key: "firstYear", value: c.firstYear },
-    { key: "start", value: t("play.hints.startShown") },
+    { key: "era", value: t("play.hints.eraValue", { decade: decadeOf(c.firstYear), year: c.latest?.season ?? c.firstYear }) },
+    {
+      key: "length",
+      value: layout && t("play.hints.lengthValue", { km: fmt.number(layout.length / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }),
+    },
+    {
+      key: "start",
+      value:
+        layout &&
+        t("play.hints.startValue", { direction: t(`play.hints.${isClockwise(layout.d) ? "clockwise" : "anticlockwise"}`) }),
+    },
   ];
   return (
     <div className="mt-5">
@@ -137,7 +155,7 @@ function Hints({ id, wrong, done }) {
               <dt className="text-sm text-ink-2">{t(`play.hints.${key}`)}</dt>
               <dd className={open ? "font-semibold text-ink" : "flex items-center gap-1.5 text-xs text-ink-3"}>
                 {open ? (
-                  value
+                  (value ?? <Skeleton className="h-4 w-20" />)
                 ) : (
                   <>
                     <LuLock className="size-3.5" aria-hidden />
