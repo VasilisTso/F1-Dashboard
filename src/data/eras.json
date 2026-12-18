@@ -1,0 +1,573 @@
+{
+  "_comment": "Regulation eras for the Garage. value 'none' = the regulations set no limit; null = not known. Sources checked 2026-12-18. Models: public/models/CREDITS.md.",
+  "eras": [
+    {
+      "id": "2009",
+      "from": 2009,
+      "to": 2013,
+      "model": "/models/era-2009.glb",
+      "specs": {
+        "engine": {
+          "value": "V8",
+          "note": "2.4 L, 90° V, naturally aspirated (Art 5.1)",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "displacement": {
+          "value": 2.4,
+          "unit": "L",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "cylinders": {
+          "value": 8,
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "turbo": {
+          "value": false,
+          "note": "Supercharging forbidden (Art 5.1.4)",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "revLimit": {
+          "value": 18000,
+          "unit": "rpm",
+          "note": "Art 5.1.3, unchanged 2009–2013",
+          "source": "https://argent.fia.com/web/fia-public.nsf/7C4F8D883039AF6AC125757D00369C58/$FILE/1-2009_F1_TECHNICAL_REGULATIONS_Showing-Alterations_17-03-2009.pdf"
+        },
+        "hybrid": {
+          "value": "KERS",
+          "note": "Optional 2009; teams agreed not to run it in 2010; back from 2011",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "mguK": {
+          "value": 60,
+          "unit": "kW",
+          "note": "KERS output, Art 5.2.3",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "mguH": {
+          "value": false,
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "deployPerLap": {
+          "value": 0.4,
+          "unit": "MJ",
+          "note": "400 kJ released per lap (Art 5.2.3)",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "harvestPerLap": {
+          "value": null,
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "fuelFlow": {
+          "value": "none",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "raceFuel": {
+          "value": "none",
+          "note": "Refuelling allowed in 2009, banned from 2010",
+          "source": "https://en.wikipedia.org/wiki/Formula_One_regulations"
+        },
+        "fuel": {
+          "value": null,
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "minWeight": {
+          "value": 605,
+          "unit": "kg",
+          "byYear": {
+            "2009": {
+              "value": 605,
+              "source": "https://argent.fia.com/web/fia-public.nsf/7C4F8D883039AF6AC125757D00369C58/$FILE/1-2009_F1_TECHNICAL_REGULATIONS_Showing-Alterations_17-03-2009.pdf"
+            },
+            "2010": {
+              "value": 620,
+              "source": "https://argent.fia.com/web/fia-public.nsf/4ADA53A7369DCE8EC12576C700535E67/$FILE/1-2010%20TECHNICAL%20REGULATIONS%2023-06-2010.pdf"
+            },
+            "2011": {
+              "value": 640,
+              "source": "https://argent.fia.com/web/fia-public.nsf/2B2B158DE64879C7C12578C0004B1DF6/$FILE/2011_F1__TECHNICAL_REGULATIONS_30-06-2011.pdf"
+            },
+            "2012": {
+              "value": 640,
+              "source": "https://argent.fia.com/web/fia-public.nsf/347ECF8A39ABF5BAC125797B0034F64B/$FILE/1-2012%20TECHNICAL%20REGULATIONS%2007-12-2011.pdf"
+            },
+            "2013": {
+              "value": 642,
+              "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+            }
+          },
+          "note": "Car with driver, without fuel from 2011",
+          "source": "https://argent.fia.com/web/fia-public.nsf/7C4F8D883039AF6AC125757D00369C58/$FILE/1-2009_F1_TECHNICAL_REGULATIONS_Showing-Alterations_17-03-2009.pdf"
+        },
+        "maxWidth": {
+          "value": 1800,
+          "unit": "mm",
+          "note": "Including wheels in 2009–10, excluding tyres from 2011",
+          "source": "https://argent.fia.com/web/fia-public.nsf/2B2B158DE64879C7C12578C0004B1DF6/$FILE/2011_F1__TECHNICAL_REGULATIONS_30-06-2011.pdf"
+        },
+        "maxWheelbase": {
+          "value": "none",
+          "unit": "mm",
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "rim": {
+          "value": 13,
+          "unit": "in",
+          "note": "Regulations give a 358 mm lip diameter (Art 12.4.4)",
+          "source": "https://www.pirelli.com/global/en-ww/race/racingspot/formula-1/what-s-the-deal-with-f1-s-new-18-inch-tyres--53605/"
+        },
+        "drs": {
+          "value": true,
+          "note": "Driver-adjustable rear wing from 2011; 2009–10 had an adjustable front flap instead",
+          "source": "https://argent.fia.com/web/fia-public.nsf/2B2B158DE64879C7C12578C0004B1DF6/$FILE/2011_F1__TECHNICAL_REGULATIONS_30-06-2011.pdf"
+        },
+        "groundEffect": {
+          "value": false,
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "activeAero": {
+          "value": false,
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "halo": {
+          "value": false,
+          "source": "https://www.fia.com/sites/default/files/regulation/file/2013%20F1TECHNICAL%20REGULATIONS%20-%20PUBLISHED%20ON%2004.07.2013.pdf"
+        },
+        "notable": {
+          "value": [
+            "doubleDiffuser",
+            "kers",
+            "refuelBan",
+            "drsIntro"
+          ],
+          "note": "Double diffusers legal 2009–10, banned from 2011",
+          "source": "https://www.autosport.com/f1/news/81024/double-diffusers-banned-from-2011"
+        }
+      }
+    },
+    {
+      "id": "2017",
+      "from": 2017,
+      "to": 2021,
+      "model": "/models/era-2017.glb",
+      "specs": {
+        "engine": {
+          "value": "V6",
+          "note": "1.6 L, 90° V, single turbo",
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "displacement": {
+          "value": 1.6,
+          "unit": "L",
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "cylinders": {
+          "value": 6,
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "turbo": {
+          "value": true,
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "revLimit": {
+          "value": 15000,
+          "unit": "rpm",
+          "note": "Art 5.1.3",
+          "source": "https://api.fia.com/sites/default/files/2021_formula_1_technical_regulations_-_iss_10_-_2021-06-28.pdf"
+        },
+        "hybrid": {
+          "value": "MGU-K + MGU-H",
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "mguK": {
+          "value": 120,
+          "unit": "kW",
+          "note": "Shown only in the regulations' energy-flow diagram",
+          "source": "https://en.wikipedia.org/wiki/Formula_One_engines"
+        },
+        "mguH": {
+          "value": true,
+          "note": "Unlimited recovery; max 125,000 rpm",
+          "source": "https://en.wikipedia.org/wiki/Formula_One_engines"
+        },
+        "deployPerLap": {
+          "value": 4,
+          "unit": "MJ",
+          "note": "Energy store to MGU-K",
+          "source": "https://en.wikipedia.org/wiki/Formula_One_engines"
+        },
+        "harvestPerLap": {
+          "value": 2,
+          "unit": "MJ",
+          "note": "MGU-K to energy store; MGU-H unlimited",
+          "source": "https://en.wikipedia.org/wiki/Formula_One_engines"
+        },
+        "fuelFlow": {
+          "value": 100,
+          "unit": "kg/h",
+          "note": "Above 10,500 rpm, less below (Art 5.1.4)",
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "raceFuel": {
+          "value": 105,
+          "unit": "kg",
+          "byYear": {
+            "2017": {
+              "value": 105,
+              "source": "https://www.formula1.com/en/latest/article/what-you-need-to-know-about-f1s-2019-rule-changes.4nfMbkc0YoU2EAmcSUw08o"
+            },
+            "2018": {
+              "value": 105,
+              "source": "https://www.formula1.com/en/latest/article/what-you-need-to-know-about-f1s-2019-rule-changes.4nfMbkc0YoU2EAmcSUw08o"
+            },
+            "2019": {
+              "value": 110,
+              "source": "https://www.formula1.com/en/latest/article/what-you-need-to-know-about-f1s-2019-rule-changes.4nfMbkc0YoU2EAmcSUw08o"
+            },
+            "2020": {
+              "value": 110,
+              "source": "https://www.formula1.com/en/latest/article/what-you-need-to-know-about-f1s-2019-rule-changes.4nfMbkc0YoU2EAmcSUw08o"
+            },
+            "2021": {
+              "value": 110,
+              "source": "https://www.formula1.com/en/latest/article/what-you-need-to-know-about-f1s-2019-rule-changes.4nfMbkc0YoU2EAmcSUw08o"
+            }
+          },
+          "source": "https://www.formula1.com/en/latest/article/what-you-need-to-know-about-f1s-2019-rule-changes.4nfMbkc0YoU2EAmcSUw08o"
+        },
+        "fuel": {
+          "value": null,
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "minWeight": {
+          "value": 728,
+          "unit": "kg",
+          "byYear": {
+            "2017": {
+              "value": 728,
+              "source": "https://www.fia.com/file/56348/download/18819"
+            },
+            "2018": {
+              "value": 733,
+              "source": "https://api.fia.com/sites/default/files/1-2018_technical_regulations_2017-12-19_0.pdf"
+            },
+            "2019": {
+              "value": 743,
+              "source": "https://www.fia.com/sites/default/files/2019_technical_regulations_-_2019-03-12.pdf"
+            },
+            "2020": {
+              "value": 746,
+              "source": "https://www.fia.com/sites/default/files/2020_formula_1_technical_regulations_-_iss_5_-_2020-06-19_1.pdf"
+            },
+            "2021": {
+              "value": 752,
+              "source": "https://api.fia.com/sites/default/files/2021_formula_1_technical_regulations_-_iss_10_-_2021-06-28.pdf"
+            }
+          },
+          "note": "Car with driver, without fuel",
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "maxWidth": {
+          "value": 2000,
+          "unit": "mm",
+          "note": "Excluding tyres",
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "maxWheelbase": {
+          "value": "none",
+          "unit": "mm",
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "rim": {
+          "value": 13,
+          "unit": "in",
+          "source": "https://www.pirelli.com/global/en-ww/race/racingspot/formula-1/what-s-the-deal-with-f1-s-new-18-inch-tyres--53605/"
+        },
+        "drs": {
+          "value": true,
+          "source": "https://en.wikipedia.org/wiki/Formula_One_regulations"
+        },
+        "groundEffect": {
+          "value": false,
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "activeAero": {
+          "value": false,
+          "source": "https://www.fia.com/file/56348/download/18819"
+        },
+        "halo": {
+          "value": true,
+          "note": "Mandatory from 2018 (not on 2017 cars)",
+          "source": "https://api.fia.com/sites/default/files/1-2018_technical_regulations_2017-12-19_0.pdf"
+        },
+        "notable": {
+          "value": [
+            "wideCars",
+            "halo"
+          ],
+          "source": "https://api.fia.com/sites/default/files/1-2018_technical_regulations_2017-12-19_0.pdf"
+        }
+      }
+    },
+    {
+      "id": "2022",
+      "from": 2022,
+      "to": 2025,
+      "model": "/models/era-2022.glb",
+      "specs": {
+        "engine": {
+          "value": "V6",
+          "note": "1.6 L, 90° V, single turbo",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "displacement": {
+          "value": 1.6,
+          "unit": "L",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "cylinders": {
+          "value": 6,
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "turbo": {
+          "value": true,
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "revLimit": {
+          "value": "none",
+          "unit": "rpm",
+          "note": "The 15,000 rpm clause was dropped",
+          "source": "https://www.fia.com/sites/default/files/fia_2022_formula_1_technical_regulations_-_issue_13_-_2022-08-16.pdf"
+        },
+        "hybrid": {
+          "value": "MGU-K + MGU-H",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "mguK": {
+          "value": 120,
+          "unit": "kW",
+          "note": "Art 5.3.3",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "mguH": {
+          "value": true,
+          "note": "Max 125,000 rpm",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "deployPerLap": {
+          "value": 4,
+          "unit": "MJ",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "harvestPerLap": {
+          "value": 2,
+          "unit": "MJ",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "fuelFlow": {
+          "value": 100,
+          "unit": "kg/h",
+          "note": "Art 5.2.3",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "raceFuel": {
+          "value": 110,
+          "unit": "kg",
+          "source": "https://en.wikipedia.org/wiki/Formula_One_engines"
+        },
+        "fuel": {
+          "value": "E10",
+          "note": "At least 10% advanced sustainable ethanol (Art 16.4.4)",
+          "source": "https://www.fia.com/sites/default/files/fia_2022_formula_1_technical_regulations_-_issue_13_-_2022-08-16.pdf"
+        },
+        "minWeight": {
+          "value": 798,
+          "unit": "kg",
+          "byYear": {
+            "2022": {
+              "value": 798,
+              "source": "https://www.fia.com/sites/default/files/fia_2022_formula_1_technical_regulations_-_issue_13_-_2022-08-16.pdf"
+            },
+            "2023": {
+              "value": 798,
+              "source": "https://www.fia.com/sites/default/files/fia_2023_formula_1_technical_regulations_-_issue_7_-_2023-08-31.pdf"
+            },
+            "2024": {
+              "value": 798,
+              "source": "https://www.fia.com/sites/default/files/fia_2024_formula_1_technical_regulations_-_issue_8_-_2024-10-17.pdf"
+            },
+            "2025": {
+              "value": 800,
+              "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+            }
+          },
+          "note": "Car with driver, without fuel. 2023 was planned at 796 kg and changed to 798 before the season",
+          "source": "https://www.fia.com/sites/default/files/fia_2022_formula_1_technical_regulations_-_issue_13_-_2022-08-16.pdf"
+        },
+        "maxWidth": {
+          "value": 2000,
+          "unit": "mm",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "maxWheelbase": {
+          "value": 3600,
+          "unit": "mm",
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "rim": {
+          "value": 18,
+          "unit": "in",
+          "source": "https://www.pirelli.com/global/en-ww/race/racingspot/formula-1/what-s-the-deal-with-f1-s-new-18-inch-tyres--53605/"
+        },
+        "drs": {
+          "value": true,
+          "source": "https://en.wikipedia.org/wiki/Formula_One_regulations"
+        },
+        "groundEffect": {
+          "value": true,
+          "note": "Venturi tunnels under the floor",
+          "source": "https://en.wikipedia.org/wiki/Formula_One_regulations"
+        },
+        "activeAero": {
+          "value": false,
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "halo": {
+          "value": true,
+          "source": "https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf"
+        },
+        "notable": {
+          "value": [
+            "groundEffect",
+            "rim18",
+            "e10"
+          ],
+          "source": "https://en.wikipedia.org/wiki/Formula_One_regulations"
+        }
+      }
+    },
+    {
+      "id": "2026",
+      "from": 2026,
+      "to": null,
+      "model": "/models/era-2026.glb",
+      "specs": {
+        "engine": {
+          "value": "V6",
+          "note": "1.6 L, 90° V, single turbo (Art C5.1)",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "displacement": {
+          "value": 1.6,
+          "unit": "L",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "cylinders": {
+          "value": 6,
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "turbo": {
+          "value": true,
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "revLimit": {
+          "value": "none",
+          "unit": "rpm",
+          "note": "Only turbo (150,000 rpm) and MGU-K (60,000 rpm) speeds are capped",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "hybrid": {
+          "value": "MGU-K",
+          "note": "MGU-H removed",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "mguK": {
+          "value": 350,
+          "unit": "kW",
+          "note": "Art C5.2.7; tapers off at high speed (Art C5.2.8)",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "mguH": {
+          "value": false,
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "deployPerLap": {
+          "value": null,
+          "note": "Energy store charge may swing by at most 4 MJ (Art C5.2.9)",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "harvestPerLap": {
+          "value": 8.5,
+          "unit": "MJ",
+          "note": "Art C5.2.10; lower at some events and in qualifying",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "fuelFlow": {
+          "value": 3000,
+          "unit": "MJ/h",
+          "note": "Limit is on fuel energy, not mass (Art C5.2.3)",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "raceFuel": {
+          "value": null,
+          "note": "No fuel mass limit in the technical regulations; sporting regulations not checked",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "fuel": {
+          "value": "100% sustainable",
+          "note": "Art C16.1.2",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "minWeight": {
+          "value": 768,
+          "unit": "kg",
+          "note": "Regulations: 724 kg plus nominal tyre mass (Art C4.1); 768 kg is the FIA's announced total",
+          "source": "https://www.fia.com/news/new-era-competition-fia-showcases-future-focused-formula-1-regulations-2026-and-beyond"
+        },
+        "maxWidth": {
+          "value": 1900,
+          "unit": "mm",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "maxWheelbase": {
+          "value": 3400,
+          "unit": "mm",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "rim": {
+          "value": 18,
+          "unit": "in",
+          "note": "Tyres 25 mm narrower at the front, 30 mm at the rear",
+          "source": "https://www.fia.com/news/new-era-competition-fia-showcases-future-focused-formula-1-regulations-2026-and-beyond"
+        },
+        "drs": {
+          "value": false,
+          "note": "Replaced by active aero and Override Mode",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "groundEffect": {
+          "value": false,
+          "note": "Flatter floor, less ground effect than 2022–25",
+          "source": "https://www.formula1.com/en/latest/article/the-beginners-guide-to-the-2026-regulations.6j0tS0hrHG2T01tpmK6XYz"
+        },
+        "activeAero": {
+          "value": true,
+          "note": "Front and rear wings switch between Corner Mode and Straight-Line Mode",
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "halo": {
+          "value": true,
+          "source": "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_20_-_2026-08-05.pdf"
+        },
+        "notable": {
+          "value": [
+            "activeAero",
+            "overrideMode",
+            "noMguH",
+            "sustainableFuel"
+          ],
+          "source": "https://www.formula1.com/en/latest/article/the-beginners-guide-to-the-2026-regulations.6j0tS0hrHG2T01tpmK6XYz"
+        }
+      }
+    }
+  ]
+}
