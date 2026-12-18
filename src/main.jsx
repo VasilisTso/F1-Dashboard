@@ -6,6 +6,7 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { del, get, set } from "idb-keyval";
 import { MotionConfig } from "motion/react";
+import { Analytics } from "@vercel/analytics/react";
 import { SeasonProvider } from "./context/SeasonContext";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import './index.css'
@@ -55,6 +56,8 @@ createRoot(document.getElementById('root')).render(
           </SeasonProvider>
         </LanguageProvider>
       </BrowserRouter>
+      {/* Vercel Web Analytics: cookieless page views; only reports on Vercel deployments. */}
+      <Analytics />
     </PersistQueryClientProvider>
   </StrictMode>,
 )
