@@ -10,6 +10,7 @@ export default {
     drivers: "Drivers",
     constructors: "Constructors",
     races: "Races",
+    play: "Play",
   },
   footer: {
     data: "Data: Jolpica F1 API. Circuit layouts: bacinger/f1-circuits (MIT). Not affiliated with Formula 1.",
