@@ -69,6 +69,7 @@ export default {
     clinched: "Κατέκτησε τον τίτλο στον {round}ο γύρο",
     clinchedFinal: "Ο τίτλος κρίθηκε στον τελευταίο αγώνα",
     stats: "Η σεζόν σε αριθμούς",
+    statCount: { one: "{n} στατιστικό", other: "{n} στατιστικά" },
     mostWins: "Νίκες",
     mostPodiums: "Βάθρα",
     mostPoles: "Pole positions",

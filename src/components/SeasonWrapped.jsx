@@ -1,6 +1,6 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useId, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import {
   useConstructorStandings,
   useDriverStandings,
@@ -89,6 +89,67 @@ function LeaderTile({ label, stat, withSeason }) {
   );
 }
 
+// Whether the stats are open is remembered across visits: someone who wants them sees them.
+const OPEN_KEY = "f1dash:wrapped:open";
+const readOpen = () => {
+  try {
+    return localStorage.getItem(OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+// Collapsed by default so the champions sit level with the podium card. Rows animate between
+// 0fr and 1fr (instant under reduced motion); closed content is inert, so it is skipped by
+// keyboard and screen readers. Tiles mount on first open, so their count-up plays when seen.
+function StatsDisclosure({ count, children }) {
+  const { t } = useI18n();
+  const panelId = useId();
+  const [open, setOpen] = useState(readOpen);
+  const [seen, setSeen] = useState(open);
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    setSeen(true);
+    try {
+      localStorage.setItem(OPEN_KEY, next ? "1" : "0");
+    } catch {
+      // storage unavailable (private mode): the choice lasts for this visit only
+    }
+  };
+  return (
+    <div className="mt-5 border-t border-line pt-2">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={toggle}
+          className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2 rounded-panel px-2 text-left hover:bg-surface-3 transition-colors duration-150"
+        >
+          <span className="label-caps flex-1">{t("overview.wrapped.stats")}</span>
+          <span className="text-xs text-ink-2">{t("overview.wrapped.statCount", { count, n: count })}</span>
+          <LuChevronDown
+            aria-hidden
+            className={`size-4 text-ink-2 transition-transform duration-200 motion-reduce:transition-none ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+      </h3>
+      <div
+        id={panelId}
+        inert={!open}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">{seen && <div className="pt-2 pb-1">{children}</div>}</div>
+      </div>
+    </div>
+  );
+}
+
 function WrappedSkeleton({ title, label }) {
   return (
     <Card title={title}>
@@ -98,11 +159,7 @@ function WrappedSkeleton({ title, label }) {
       <Skeleton className="h-8 w-48" />
       <Skeleton className="mt-2 h-4 w-64" />
       <Skeleton className="mt-6 h-10 w-56" />
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
-        {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-28" />
-        ))}
-      </div>
+      <Skeleton className="mt-6 h-11 w-full" />
     </Card>
   );
 }
@@ -162,49 +219,50 @@ export function SeasonWrapped() {
         </div>
       )}
 
-      <h3 className="label-caps mt-6 mb-3">{t("overview.wrapped.stats")}</h3>
-      <StatGrid className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-2">
-        <LeaderTile label={t("overview.wrapped.mostWins")} stat={wrapped.mostWins} withSeason={withSeason} />
-        <LeaderTile label={t("overview.wrapped.mostPodiums")} stat={wrapped.mostPodiums} withSeason={withSeason} />
-        <LeaderTile label={t("overview.wrapped.mostPoles")} stat={wrapped.mostPoles} withSeason={withSeason} />
-        <LeaderTile
-          label={t("overview.wrapped.mostFastestLaps")}
-          stat={wrapped.mostFastestLaps}
-          withSeason={withSeason}
-        />
-        <StatTile
-          label={t("overview.wrapped.biggestClimb")}
-          value={climb?.gain ?? null}
-          hint={
-            climb && (
-              <>
-                <Holders holders={[climb.driver]} withSeason={withSeason} />
-                {" · "}
-                {t("overview.wrapped.climbFrom", { grid: climb.grid, position: climb.position })}
-                {climb.raceName && (
-                  <>
-                    {" · "}
-                    <Link to={withSeason(`/races/${season}/${climb.round}`)} className={inlineLink}>
-                      {climb.raceName}
-                    </Link>
-                  </>
-                )}
-              </>
-            )
-          }
-        />
-        <StatTile
-          label={t("overview.wrapped.winners")}
-          value={wrapped.distinctWinners}
-          hint={t("overview.wrapped.winnersHint", { count: wrapped.races, n: fmt.number(wrapped.races) })}
-        />
-        <LeaderTile
-          label={t("overview.wrapped.mostPointsFinishes")}
-          stat={wrapped.mostPointsFinishes}
-          withSeason={withSeason}
-        />
-        <LeaderTile label={t("overview.wrapped.mostDnfs")} stat={wrapped.mostDnfs} withSeason={withSeason} />
-      </StatGrid>
+      <StatsDisclosure count={8}>
+        <StatGrid className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-2">
+          <LeaderTile label={t("overview.wrapped.mostWins")} stat={wrapped.mostWins} withSeason={withSeason} />
+          <LeaderTile label={t("overview.wrapped.mostPodiums")} stat={wrapped.mostPodiums} withSeason={withSeason} />
+          <LeaderTile label={t("overview.wrapped.mostPoles")} stat={wrapped.mostPoles} withSeason={withSeason} />
+          <LeaderTile
+            label={t("overview.wrapped.mostFastestLaps")}
+            stat={wrapped.mostFastestLaps}
+            withSeason={withSeason}
+          />
+          <StatTile
+            label={t("overview.wrapped.biggestClimb")}
+            value={climb?.gain ?? null}
+            hint={
+              climb && (
+                <>
+                  <Holders holders={[climb.driver]} withSeason={withSeason} />
+                  {" · "}
+                  {t("overview.wrapped.climbFrom", { grid: climb.grid, position: climb.position })}
+                  {climb.raceName && (
+                    <>
+                      {" · "}
+                      <Link to={withSeason(`/races/${season}/${climb.round}`)} className={inlineLink}>
+                        {climb.raceName}
+                      </Link>
+                    </>
+                  )}
+                </>
+              )
+            }
+          />
+          <StatTile
+            label={t("overview.wrapped.winners")}
+            value={wrapped.distinctWinners}
+            hint={t("overview.wrapped.winnersHint", { count: wrapped.races, n: fmt.number(wrapped.races) })}
+          />
+          <LeaderTile
+            label={t("overview.wrapped.mostPointsFinishes")}
+            stat={wrapped.mostPointsFinishes}
+            withSeason={withSeason}
+          />
+          <LeaderTile label={t("overview.wrapped.mostDnfs")} stat={wrapped.mostDnfs} withSeason={withSeason} />
+        </StatGrid>
+      </StatsDisclosure>
 
       <div className="mt-auto flex flex-wrap gap-x-6 pt-4">
         <Link to={withSeason("/drivers")} className={footerLink}>

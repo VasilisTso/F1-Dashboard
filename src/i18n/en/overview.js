@@ -69,6 +69,7 @@ export default {
     clinched: "Clinched at round {round}",
     clinchedFinal: "Decided at the final round",
     stats: "The season in numbers",
+    statCount: { one: "{n} stat", other: "{n} stats" },
     mostWins: "Wins",
     mostPodiums: "Podiums",
     mostPoles: "Poles",
