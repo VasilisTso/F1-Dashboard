@@ -63,9 +63,16 @@ export const randomCircuit = (except) => {
   return pool[Math.floor(Math.random() * pool.length)];
 };
 
-// Where on the loop the outline starts drawing: fixed per circuit, away from the start/finish line,
-// so the first reveals don't give the line away.
-export const revealOffset = (id) => 0.15 + random([...id].reduce((h, c) => h * 31 + c.charCodeAt(0), 7))() * 0.7;
+// Where the outline starts drawing, and which way it grows. Seeded by the circuit and a salt (the
+// day for the daily puzzle, a random number for practice), so a circuit that comes round again in
+// a later cycle starts from a different piece of track, maybe running the other way. Same salt,
+// same reveal: everyone sees the same outline on a given day, and a reload doesn't change it.
+// The start stays between 15% and 85% of the lap, away from the start/finish line.
+const hash = (s) => [...s].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7);
+export function revealStart(id, salt) {
+  const rand = random(hash(id) ^ Math.imul(salt, 2654435761));
+  return { offset: 0.15 + rand() * 0.7, reverse: rand() < 0.5 };
+}
 
 // Share of the outline shown after `guesses` guesses; the whole of it once the game is over.
 const REVEAL = [0.2, 0.35, 0.5, 0.65, 0.8];

@@ -26,7 +26,7 @@ import {
   randomCircuit,
   recordResult,
   revealFraction,
-  revealOffset,
+  revealStart,
   searchCircuits,
   shareSquares,
   writeSave,
@@ -47,8 +47,10 @@ function usePlace() {
 // ---- Outline ---------------------------------------------------------------
 
 // The track drawn as one dash of a repeating pattern (pathLength 100): the dash grows with each
-// guess from a fixed point on the lap, and covers the whole loop once the game is over.
-function Outline({ id, fraction, showStart, done }) {
+// guess from a seeded point on the lap, forwards or backwards, and covers the whole loop once the
+// game is over. Growing backwards moves the dash's start while its end stays put; dasharray and
+// dashoffset share one transition, so the end doesn't wobble.
+function Outline({ id, salt, fraction, showStart, done }) {
   const { t } = useI18n();
   const reduce = useReducedMotion();
   const load = circuitLayout(id);
@@ -60,6 +62,8 @@ function Outline({ id, fraction, showStart, done }) {
     gcTime: Infinity,
   });
   const shown = fraction * 100;
+  const { offset, reverse } = revealStart(id, salt);
+  const from = reverse ? offset * 100 - shown : offset * 100;
   const label = done
     ? t("play.outlineFull", { name: CIRCUITS[id].name })
     : t("play.outline", { percent: Math.round(shown) });
@@ -79,8 +83,12 @@ function Outline({ id, fraction, showStart, done }) {
             strokeLinejoin="round"
             strokeLinecap="round"
             strokeDasharray={`${shown} ${100 - shown}`}
-            strokeDashoffset={100 - revealOffset(id) * 100}
-            style={{ transition: reduce ? "none" : "stroke-dasharray 700ms var(--ease-out-expo)" }}
+            strokeDashoffset={100 - from}
+            style={{
+              transition: reduce
+                ? "none"
+                : "stroke-dasharray 700ms var(--ease-out-expo), stroke-dashoffset 700ms var(--ease-out-expo)",
+            }}
           />
           {(showStart || done) && (
             <line
@@ -449,7 +457,7 @@ function EndPanel({ id, won, guessCount, daily, onAnother, takeFocus }) {
 // ---- Game ------------------------------------------------------------------
 
 // One round, daily or practice. The parent owns the guesses (and their storage).
-function Game({ answerId, guesses, onGuess, dailyFooter, onAnother }) {
+function Game({ answerId, salt, guesses, onGuess, dailyFooter, onAnother }) {
   const { t, fmt } = useI18n();
   const { results, won, done, wrong } = gameState(guesses, answerId);
   const [announcement, setAnnouncement] = useState("");
@@ -468,7 +476,7 @@ function Game({ answerId, guesses, onGuess, dailyFooter, onAnother }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <Card bodyClassName="p-4 sm:p-5">
-        <Outline id={answerId} fraction={revealFraction(guesses.length, done)} showStart={wrong >= HINT_AFTER.start} done={done} />
+        <Outline id={answerId} salt={salt} fraction={revealFraction(guesses.length, done)} showStart={wrong >= HINT_AFTER.start} done={done} />
         <Hints id={answerId} wrong={wrong} done={done} />
       </Card>
       <Card title={t("play.guesses")}>
@@ -562,7 +570,9 @@ export default function Play() {
   const today = dayNumber(useNow(5000));
   const [mode, setMode] = useState("daily");
   const [save, setSave] = useState(loadSave);
-  const [practice, setPractice] = useState(() => ({ id: randomCircuit(), guesses: [] }));
+  // Practice reveals get a random salt, kept with the round so the outline holds still while playing.
+  const newSalt = () => Math.floor(Math.random() * 2 ** 31);
+  const [practice, setPractice] = useState(() => ({ id: randomCircuit(), salt: newSalt(), guesses: [] }));
 
   useEffect(() => {
     if (save.day != null) writeSave(save);
@@ -584,7 +594,7 @@ export default function Play() {
 
   const guessPractice = (id) =>
     setPractice((p) => (p.guesses.includes(id) || gameState(p.guesses, p.id).done ? p : { ...p, guesses: [...p.guesses, id] }));
-  const nextPractice = () => setPractice((p) => ({ id: randomCircuit(p.id), guesses: [] }));
+  const nextPractice = () => setPractice((p) => ({ id: randomCircuit(p.id), salt: newSalt(), guesses: [] }));
 
   const dailyFooter = (results, won) => {
     const text = [
@@ -615,11 +625,11 @@ export default function Play() {
 
       {mode === "daily" ? (
         <>
-          <Game key={`daily-${today}`} answerId={answerId} guesses={daily.guesses} onGuess={guessDaily} dailyFooter={dailyFooter} />
+          <Game key={`daily-${today}`} answerId={answerId} salt={today} guesses={daily.guesses} onGuess={guessDaily} dailyFooter={dailyFooter} />
           <Stats stats={daily.stats} today={today} highlight={dailyState.won ? daily.guesses.length : null} />
         </>
       ) : (
-        <Game key={`practice-${practice.id}`} answerId={practice.id} guesses={practice.guesses} onGuess={guessPractice} onAnother={nextPractice} />
+        <Game key={`practice-${practice.id}`} answerId={practice.id} salt={practice.salt} guesses={practice.guesses} onGuess={guessPractice} onAnother={nextPractice} />
       )}
     </>
   );
