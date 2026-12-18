@@ -14,6 +14,7 @@ import { useSeason } from "../context/SeasonContext";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { SeasonPointsChart, isTitle } from "../components/SeasonPointsChart";
 import { WikiIntro } from "../components/WikiIntro";
+import { GarageCard } from "../components/GarageCard";
 import { Card, ErrorState, Skeleton, SkeletonRows, StatGrid, StatTile, TeamStripe } from "../components/ui";
 import { useI18n, useT } from "../i18n/LanguageContext";
 import { useDataLabels } from "../i18n/data";
@@ -287,6 +288,7 @@ function ConstructorProfile({ constructorId }) {
           <CurrentSeason constructorId={constructorId} />
         </div>
       </div>
+      <GarageCard constructorId={constructorId} teamName={team.name} />
       <History team={team} seasonsQ={seasonsQ} history={history} onLoadFull={() => setFull(true)} />
     </>
   );

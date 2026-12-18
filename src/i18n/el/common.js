@@ -10,6 +10,7 @@ export default {
     drivers: "Οδηγοί",
     constructors: "Κατασκευαστές",
     races: "Αγώνες",
+    garage: "Γκαράζ",
     play: "Παιχνίδι",
   },
   footer: {

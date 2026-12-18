@@ -6,6 +6,18 @@
       "from": 2009,
       "to": 2013,
       "model": "/models/era-2009.glb",
+      "credit": {
+        "title": "Formula F212 Ultimate",
+        "url": "https://sketchfab.com/3d-models/formula-f212-ultimate-ea1b225650124cef802b6387a6df52ec",
+        "author": {
+          "name": "CarlosCG31",
+          "url": "https://sketchfab.com/CarlosCG31"
+        },
+        "licence": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      },
       "specs": {
         "engine": {
           "value": "V8",
@@ -149,6 +161,18 @@
       "from": 2017,
       "to": 2021,
       "model": "/models/era-2017.glb",
+      "credit": {
+        "title": "Formula F221 Ultimate V2",
+        "url": "https://sketchfab.com/3d-models/formula-f221-ultimate-v2-17c8452cf3e146e2abb0ed00d51af049",
+        "author": {
+          "name": "CarlosCG31",
+          "url": "https://sketchfab.com/CarlosCG31"
+        },
+        "licence": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      },
       "specs": {
         "engine": {
           "value": "V6",
@@ -313,6 +337,18 @@
       "from": 2022,
       "to": 2025,
       "model": "/models/era-2022.glb",
+      "credit": {
+        "title": "Formula F222 Ultimate",
+        "url": "https://sketchfab.com/3d-models/formula-f222-ultimate-de780743451748d6b5567b1e190c7908",
+        "author": {
+          "name": "CarlosCG31",
+          "url": "https://sketchfab.com/CarlosCG31"
+        },
+        "licence": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      },
       "specs": {
         "engine": {
           "value": "V6",
@@ -450,6 +486,18 @@
       "from": 2026,
       "to": null,
       "model": "/models/era-2026.glb",
+      "credit": {
+        "title": "Formula F226",
+        "url": "https://sketchfab.com/3d-models/formula-f226-a4dd03155ab64a6a9b7c677af189c1a1",
+        "author": {
+          "name": "CarlosCG31",
+          "url": "https://sketchfab.com/CarlosCG31"
+        },
+        "licence": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+      },
       "specs": {
         "engine": {
           "value": "V6",
