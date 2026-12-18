@@ -27,3 +27,6 @@ dist-ssr
 
 # Browser test artifacts
 .playwright-mcp/
+
+# Garage: raw downloaded models before compression
+public/models/raw/
