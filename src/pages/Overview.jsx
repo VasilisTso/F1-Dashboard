@@ -434,12 +434,13 @@ function Overview() {
               </Card>
             ))}
           {offSeason ? (
-            // Off-season only: the daily puzzle sits under the final race, beside the taller Wrapped.
+            // Off-season only: the daily puzzle leads the column beside Wrapped, so both off-season
+            // cards come first (on mobile: Wrapped, puzzle, then the final race).
             <div className="grid gap-6">
-              <LastRace query={lastQ} isCurrent={false} withSeason={withSeason} />
-              <Suspense fallback={<Skeleton className="h-52" />}>
+              <Suspense fallback={<Skeleton className="h-52 sm:h-40" />}>
                 <PlayTeaser />
               </Suspense>
+              <LastRace query={lastQ} isCurrent={false} withSeason={withSeason} />
             </div>
           ) : (
             <LastRace query={lastQ} isCurrent={isCurrent} withSeason={withSeason} />

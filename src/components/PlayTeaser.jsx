@@ -72,25 +72,29 @@ export function PlayTeaser() {
       : t("play.teaser.fresh");
 
   return (
-    <Card title={t("play.title")}>
-      <div className="flex items-start gap-4">
-        <Silhouette id={answerId} salt={today} fraction={revealFraction(guesses.length, done)} />
-        <div className="min-w-0 flex-1">
-          <p className="label-caps">{t("play.teaser.number", { n: puzzleNumber(today) })}</p>
-          <p className={`mt-1 font-display text-2xl uppercase text-balance ${done && won ? "text-gain" : "text-ink"}`}>
-            {status}
-          </p>
-          {done && <p className="mt-0.5 truncate text-sm text-ink-2">{CIRCUITS[answerId].name}</p>}
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-2">
-            <LuFlame className={`size-4 ${streak ? "text-accent-ink" : "text-ink-3"}`} aria-hidden />
-            {streak ? t("play.teaser.streak", { count: streak, n: streak }) : t("play.teaser.noStreak")}
-          </p>
+    // Container query, not a viewport one: the card is narrowest (about 350px) at 1024, beside Wrapped.
+    // From 34rem (room for the longest Greek label) the button joins the text row; narrower, it drops below.
+    <Card title={t("play.title")} className="@container">
+      <div className="flex flex-col gap-4 @[34rem]:flex-row @[34rem]:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-4">
+          <Silhouette id={answerId} salt={today} fraction={revealFraction(guesses.length, done)} />
+          <div className="min-w-0 flex-1">
+            <p className="label-caps">{t("play.teaser.number", { n: puzzleNumber(today) })}</p>
+            <p className={`mt-1 font-display text-2xl uppercase text-balance ${done && won ? "text-gain" : "text-ink"}`}>
+              {status}
+            </p>
+            {done && <p className="mt-0.5 truncate text-sm text-ink-2">{CIRCUITS[answerId].name}</p>}
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-2">
+              <LuFlame className={`size-4 ${streak ? "text-accent-ink" : "text-ink-3"}`} aria-hidden />
+              {streak ? t("play.teaser.streak", { count: streak, n: streak }) : t("play.teaser.noStreak")}
+            </p>
+          </div>
         </div>
+        <Link to="/play" className={`${playButton} w-full shrink-0 @[34rem]:w-auto`}>
+          {t(done ? "play.teaser.see" : guesses.length ? "play.teaser.continue" : "play.teaser.play")}
+          <LuArrowRight className="size-4" aria-hidden />
+        </Link>
       </div>
-      <Link to="/play" className={`${playButton} mt-4 w-full sm:w-auto`}>
-        {t(done ? "play.teaser.see" : guesses.length ? "play.teaser.continue" : "play.teaser.play")}
-        <LuArrowRight className="size-4" aria-hidden />
-      </Link>
     </Card>
   );
 }
