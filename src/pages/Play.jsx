@@ -1,15 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { useReducedMotion } from "motion/react";
 import { LuArrowRight, LuArrowUp, LuCheck, LuLock, LuShare2, LuShuffle } from "react-icons/lu";
 import { Card, PageHeader, Skeleton, StatGrid, StatTile } from "../components/ui";
+import { useCircuitLayout } from "../hooks/queries";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { SITE_URL } from "../hooks/useCanonical";
 import { useNow } from "../hooks/useNow";
 import { useI18n } from "../i18n/LanguageContext";
 import { useDataLabels } from "../i18n/data";
-import { circuitLayout } from "../lib/circuits";
 import { countryFlag } from "../lib/countries";
 import {
   CIRCUITS,
@@ -48,17 +47,8 @@ function usePlace() {
 
 // ---- Outline ---------------------------------------------------------------
 
-// The circuit's layout file (shared cache with CircuitMap); undefined until it loads.
-function useLayout(id) {
-  const load = circuitLayout(id);
-  return useQuery({
-    queryKey: ["circuitLayout", id],
-    queryFn: load,
-    enabled: !!load,
-    staleTime: Infinity,
-    gcTime: Infinity,
-  }).data;
-}
+// The circuit's layout file; undefined until it loads.
+const useLayout = (id) => useCircuitLayout(id).data;
 
 // The track drawn as one dash of a repeating pattern (pathLength 100): the dash grows with each
 // guess from a seeded point on the lap, forwards or backwards, and covers the whole loop once the

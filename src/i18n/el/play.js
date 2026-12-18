@@ -59,6 +59,16 @@ export default {
     another: "Άλλη πίστα",
     shareText: "F1 Dash · Μάντεψε την πίστα #{n} · {score}/{max}",
   },
+  teaser: {
+    number: "Πίστα #{n}",
+    fresh: "Βρες τη σημερινή πίστα",
+    inProgress: "Προσπάθεια {n} από {max}",
+    streak: { one: "Σερί {n} ημέρας", other: "Σερί {n} ημερών" },
+    noStreak: "Κανένα ενεργό σερί",
+    play: "Παίξε",
+    continue: "Συνέχισε",
+    see: "Δες το αποτέλεσμα",
+  },
   stats: {
     title: "Τα στατιστικά σου",
     played: "Παιχνίδια",

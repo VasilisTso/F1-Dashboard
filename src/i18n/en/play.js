@@ -59,6 +59,16 @@ export default {
     another: "Another circuit",
     shareText: "F1 Dash · Guess the circuit #{n} · {score}/{max}",
   },
+  teaser: {
+    number: "Circuit #{n}",
+    fresh: "Name today's track",
+    inProgress: "Guess {n} of {max}",
+    streak: { one: "{n}-day streak", other: "{n}-day streak" },
+    noStreak: "No current streak",
+    play: "Play",
+    continue: "Continue",
+    see: "See result",
+  },
   stats: {
     title: "Your stats",
     played: "Played",

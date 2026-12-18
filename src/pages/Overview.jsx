@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowRight } from "react-icons/lu";
 import { useQueryClient } from "@tanstack/react-query";
@@ -32,6 +32,9 @@ import {
   ZoneLabel,
   useZone,
 } from "../components/ui";
+
+// Off-season only, and it bundles the circuit metadata: keep it out of the main chunk.
+const PlayTeaser = lazy(() => import("../components/PlayTeaser").then((m) => ({ default: m.PlayTeaser })));
 
 const sessionTimeOpts = (timed) => ({
   weekday: "short",
@@ -430,7 +433,17 @@ function Overview() {
                 <p className="text-sm text-ink-2">{t("overview.seasonOver")}</p>
               </Card>
             ))}
-          <LastRace query={lastQ} isCurrent={isCurrent && !offSeason} withSeason={withSeason} />
+          {offSeason ? (
+            // Off-season only: the daily puzzle sits under the final race, beside the taller Wrapped.
+            <div className="grid gap-6">
+              <LastRace query={lastQ} isCurrent={false} withSeason={withSeason} />
+              <Suspense fallback={<Skeleton className="h-52" />}>
+                <PlayTeaser />
+              </Suspense>
+            </div>
+          ) : (
+            <LastRace query={lastQ} isCurrent={isCurrent} withSeason={withSeason} />
+          )}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2 wide:grid-cols-1">

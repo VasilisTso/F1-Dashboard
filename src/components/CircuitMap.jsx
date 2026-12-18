@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useCircuitLayout } from "../hooks/queries";
 import { useI18n } from "../i18n/LanguageContext";
 import { circuitLayout } from "../lib/circuits";
 
@@ -10,13 +10,7 @@ const TICK = 80;
 export function CircuitMap({ circuitId, name, className = "" }) {
   const { t } = useI18n();
   const load = circuitLayout(circuitId);
-  const { data } = useQuery({
-    queryKey: ["circuitLayout", circuitId],
-    queryFn: load,
-    enabled: !!load,
-    staleTime: Infinity,
-    gcTime: Infinity,
-  });
+  const { data } = useCircuitLayout(circuitId);
   if (!load) return null;
 
   // The box is sized by the caller, so the page doesn't move when the layout arrives.
