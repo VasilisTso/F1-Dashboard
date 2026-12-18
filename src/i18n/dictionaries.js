@@ -5,13 +5,15 @@ import enOverview from "./en/overview";
 import enDrivers from "./en/drivers";
 import enConstructors from "./en/constructors";
 import enRaces from "./en/races";
+import enPlay from "./en/play";
 import elCommon from "./el/common";
 import elOverview from "./el/overview";
 import elDrivers from "./el/drivers";
 import elConstructors from "./el/constructors";
 import elRaces from "./el/races";
+import elPlay from "./el/play";
 
 export const DICTIONARIES = {
-  en: { common: enCommon, overview: enOverview, drivers: enDrivers, constructors: enConstructors, races: enRaces },
-  el: { common: elCommon, overview: elOverview, drivers: elDrivers, constructors: elConstructors, races: elRaces },
+  en: { common: enCommon, overview: enOverview, drivers: enDrivers, constructors: enConstructors, races: enRaces, play: enPlay },
+  el: { common: elCommon, overview: elOverview, drivers: elDrivers, constructors: elConstructors, races: elRaces, play: elPlay },
 };

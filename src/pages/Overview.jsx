@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowRight } from "react-icons/lu";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,6 +14,8 @@ import { toDate, weekendPhase, weekendSessions } from "../lib/weekend";
 import { titleMaths } from "../lib/championship";
 import { CalendarButton } from "../components/CalendarButton";
 import { CircuitMap } from "../components/CircuitMap";
+import { SeasonWrapped } from "../components/SeasonWrapped";
+import { isOffSeason } from "../lib/wrapped";
 import { useNow } from "../hooks/useNow";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { countryFlag } from "../lib/countries";
@@ -30,6 +32,9 @@ import {
   ZoneLabel,
   useZone,
 } from "../components/ui";
+
+// Off-season only, and it bundles the circuit metadata: keep it out of the main chunk.
+const PlayTeaser = lazy(() => import("../components/PlayTeaser").then((m) => ({ default: m.PlayTeaser })));
 
 const sessionTimeOpts = (timed) => ({
   weekday: "short",
@@ -387,6 +392,13 @@ function Overview() {
     seenRound.current = nextRound;
   }, [nextRound, queryClient]);
 
+  const offSeason = isOffSeason({
+    isCurrent,
+    nextRace: nextQ.data,
+    lastRound: lastQ.data?.round,
+    scheduleLength: scheduleQ.data?.length,
+  });
+
   const standings = driversQ.data;
   const title = standings?.season ? t("common.season.title", { season: standings.season }) : t("overview.title");
   const meta = driversQ.isPending
@@ -401,7 +413,10 @@ function Overview() {
 
       {/* Wide screens: race cards take two columns, the standings stack in the third. */}
       <div className="grid gap-8 wide:grid-cols-3 wide:items-start wide:gap-6">
-        <div className={`grid gap-6 wide:col-span-2 ${isCurrent ? "lg:grid-cols-2" : ""}`}>
+        {/* Wrapped runs much taller than the podium: let each card keep its own height. */}
+        <div
+          className={`grid gap-6 wide:col-span-2 ${isCurrent ? "lg:grid-cols-2" : ""} ${offSeason ? "items-start" : ""}`}
+        >
           {isCurrent &&
             (nextQ.isPending ? (
               <Skeleton className="h-96" />
@@ -409,12 +424,27 @@ function Overview() {
               <ErrorState title={t("overview.nextRaceError")} onRetry={nextQ.refetch} />
             ) : nextQ.data ? (
               <NextRace race={nextQ.data} withSeason={withSeason} />
+            ) : offSeason ? (
+              <SeasonWrapped />
+            ) : lastQ.isPending || scheduleQ.isPending ? (
+              <Skeleton className="h-96" />
             ) : (
               <Card title={t("overview.nextRace")}>
                 <p className="text-sm text-ink-2">{t("overview.seasonOver")}</p>
               </Card>
             ))}
-          <LastRace query={lastQ} isCurrent={isCurrent} withSeason={withSeason} />
+          {offSeason ? (
+            // Off-season only: the daily puzzle leads the column beside Wrapped, so both off-season
+            // cards come first (on mobile: Wrapped, puzzle, then the final race).
+            <div className="grid gap-6">
+              <Suspense fallback={<Skeleton className="h-52 sm:h-40" />}>
+                <PlayTeaser />
+              </Suspense>
+              <LastRace query={lastQ} isCurrent={false} withSeason={withSeason} />
+            </div>
+          ) : (
+            <LastRace query={lastQ} isCurrent={isCurrent} withSeason={withSeason} />
+          )}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2 wide:grid-cols-1">

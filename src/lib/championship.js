@@ -4,8 +4,8 @@ import { toDate } from "./weekend";
 
 // Most points one entry can still score per weekend under the current rules
 // (no fastest-lap point since 2025). Constructors: P1 + P2.
-const RACE_MAX = { drivers: 25, constructors: 25 + 18 };
-const SPRINT_MAX = { drivers: 8, constructors: 8 + 7 };
+export const RACE_MAX = { drivers: 25, constructors: 25 + 18 };
+export const SPRINT_MAX = { drivers: 8, constructors: 8 + 7 };
 
 // Who can still win the running season. A weekend counts as still to come if it is after the
 // standings' round or its race hasn't started yet, so a sprint already folded into the standings

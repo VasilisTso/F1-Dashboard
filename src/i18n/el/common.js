@@ -10,6 +10,7 @@ export default {
     drivers: "Οδηγοί",
     constructors: "Κατασκευαστές",
     races: "Αγώνες",
+    play: "Παιχνίδι",
   },
   footer: {
     data: "Δεδομένα: Jolpica F1 API. Χαράξεις πιστών: bacinger/f1-circuits (MIT). Χωρίς σχέση με τη Formula 1.",

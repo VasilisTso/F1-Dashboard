@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import * as api from "../api/jolpica";
 import { useSeason } from "../context/SeasonContext";
 import { useI18n } from "../i18n/LanguageContext";
+import { circuitLayout } from "../lib/circuits";
 
 const HOUR = 60 * 60 * 1000;
 export const WEEK = 7 * 24 * HOUR;
@@ -248,5 +249,18 @@ export const useWikiSummary = (wikiUrl) => {
     // Keep the same article's previous-language text on screen while the other loads.
     placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === wikiUrl ? prev : undefined),
     ...HISTORY,
+  });
+};
+
+// A circuit's bundled layout file (outline, start line, length); undefined until it loads, and
+// always for circuits without one. Shared cache key, so the map, the game and its teaser load it once.
+export const useCircuitLayout = (circuitId) => {
+  const load = circuitLayout(circuitId);
+  return useQuery({
+    queryKey: ["circuitLayout", circuitId],
+    queryFn: load,
+    enabled: !!load,
+    staleTime: Infinity,
+    gcTime: Infinity,
   });
 };
