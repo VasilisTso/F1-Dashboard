@@ -14,6 +14,8 @@ import { toDate, weekendPhase, weekendSessions } from "../lib/weekend";
 import { titleMaths } from "../lib/championship";
 import { CalendarButton } from "../components/CalendarButton";
 import { CircuitMap } from "../components/CircuitMap";
+import { SeasonWrapped } from "../components/SeasonWrapped";
+import { isOffSeason } from "../lib/wrapped";
 import { useNow } from "../hooks/useNow";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { countryFlag } from "../lib/countries";
@@ -387,6 +389,13 @@ function Overview() {
     seenRound.current = nextRound;
   }, [nextRound, queryClient]);
 
+  const offSeason = isOffSeason({
+    isCurrent,
+    nextRace: nextQ.data,
+    lastRound: lastQ.data?.round,
+    scheduleLength: scheduleQ.data?.length,
+  });
+
   const standings = driversQ.data;
   const title = standings?.season ? t("common.season.title", { season: standings.season }) : t("overview.title");
   const meta = driversQ.isPending
@@ -401,7 +410,10 @@ function Overview() {
 
       {/* Wide screens: race cards take two columns, the standings stack in the third. */}
       <div className="grid gap-8 wide:grid-cols-3 wide:items-start wide:gap-6">
-        <div className={`grid gap-6 wide:col-span-2 ${isCurrent ? "lg:grid-cols-2" : ""}`}>
+        {/* Wrapped runs much taller than the podium: let each card keep its own height. */}
+        <div
+          className={`grid gap-6 wide:col-span-2 ${isCurrent ? "lg:grid-cols-2" : ""} ${offSeason ? "items-start" : ""}`}
+        >
           {isCurrent &&
             (nextQ.isPending ? (
               <Skeleton className="h-96" />
@@ -409,12 +421,16 @@ function Overview() {
               <ErrorState title={t("overview.nextRaceError")} onRetry={nextQ.refetch} />
             ) : nextQ.data ? (
               <NextRace race={nextQ.data} withSeason={withSeason} />
+            ) : offSeason ? (
+              <SeasonWrapped />
+            ) : lastQ.isPending || scheduleQ.isPending ? (
+              <Skeleton className="h-96" />
             ) : (
               <Card title={t("overview.nextRace")}>
                 <p className="text-sm text-ink-2">{t("overview.seasonOver")}</p>
               </Card>
             ))}
-          <LastRace query={lastQ} isCurrent={isCurrent} withSeason={withSeason} />
+          <LastRace query={lastQ} isCurrent={isCurrent && !offSeason} withSeason={withSeason} />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2 wide:grid-cols-1">
