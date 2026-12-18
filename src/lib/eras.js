@@ -44,3 +44,6 @@ export function specRange(spec) {
 
 // The current season's era (the newest era is open-ended).
 export const LATEST_ERA = ERAS.at(-1);
+
+// Newest era that isn't `id`: the default partner in a comparison.
+export const otherEra = (id) => [...ERAS].reverse().find((era) => era.id !== String(id)) ?? LATEST_ERA;

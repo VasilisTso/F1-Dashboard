@@ -5,7 +5,7 @@ import { Card, Skeleton } from "./ui";
 import { CURRENT_SEASON, useSeason } from "../context/SeasonContext";
 import { useEraFormat } from "../hooks/useEraFormat";
 import { useI18n } from "../i18n/LanguageContext";
-import { getEraForSeason } from "../lib/eras";
+import { getEraForSeason, otherEra } from "../lib/eras";
 import { getTeamColor } from "../lib/teams";
 
 // three.js loads only once the card scrolls near the viewport.
@@ -61,7 +61,7 @@ export function GarageCard({ constructorId, teamName }) {
       title={t("garage.card.title", { season })}
       action={
         <Link
-          to={withSeason("/garage", { a: era.id, team: constructorId })}
+          to={withSeason("/garage", { a: era.id, b: otherEra(era.id).id, team: constructorId })}
           className="inline-flex h-10 items-center gap-2 rounded-panel border border-line-strong px-3 text-sm font-medium text-ink hover:bg-surface-3 transition-colors duration-150"
         >
           {t("garage.card.compare")}

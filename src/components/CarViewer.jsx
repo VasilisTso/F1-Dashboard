@@ -1,8 +1,8 @@
-import { Component, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import { useReducedMotion } from "motion/react";
-import { LuBox, LuRotateCw } from "react-icons/lu";
+import { LuBox, LuMinus, LuPlus, LuRotateCw } from "react-icons/lu";
 import { Skeleton } from "./ui";
 import { useT } from "../i18n/LanguageContext";
 
@@ -23,6 +23,11 @@ const subscribeTheme = (onChange) => {
 };
 const readTheme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
 const useHtmlTheme = () => useSyncExternalStore(subscribeTheme, readTheme, () => "dark");
+
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
+const ZOOM_STEP = 0.8;
+const MIN_DISTANCE = 3.5;
+const MAX_DISTANCE = 11;
 
 const hasWebGL = () => typeof window !== "undefined" && "WebGLRenderingContext" in window;
 
@@ -71,6 +76,67 @@ function Studio({ theme }) {
       </Environment>
       <ContactShadows position={[0, -0.01, 0]} scale={10} blur={1.6} far={3} resolution={512} opacity={light ? 0.55 : 0.85} />
     </>
+  );
+}
+
+// Wires the orbit controls to the outside: camera sync between viewers, the zoom buttons, and the first-interaction callback.
+function Rig({ sync, apiRef, onInteractRef }) {
+  const controls = useThree((s) => s.controls);
+  const camera = useThree((s) => s.camera);
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    if (!controls) return;
+    let applying = false;
+    // Copy another viewer's camera position without publishing it back.
+    const apply = (position) => {
+      applying = true;
+      camera.position.fromArray(position);
+      controls.update();
+      applying = false;
+      invalidate();
+    };
+    const onChange = () => {
+      if (!applying) sync?.publish(camera.position.toArray(), apply);
+    };
+    const onStart = () => onInteractRef.current?.();
+
+    if (sync?.last) apply(sync.last);
+    const unsubscribe = sync?.subscribe(apply);
+    controls.addEventListener("change", onChange);
+    controls.addEventListener("start", onStart);
+    apiRef.current = {
+      // factor < 1 moves closer. Clamped to the controls' distance limits; publishes through "change".
+      zoom(factor) {
+        const offset = camera.position.clone().sub(controls.target);
+        const distance = Math.min(controls.maxDistance, Math.max(controls.minDistance, offset.length() * factor));
+        camera.position.copy(controls.target).add(offset.setLength(distance));
+        controls.update();
+        invalidate();
+      },
+    };
+    return () => {
+      unsubscribe?.();
+      controls.removeEventListener("change", onChange);
+      controls.removeEventListener("start", onStart);
+      apiRef.current = null;
+    };
+  }, [controls, camera, invalidate, sync, apiRef, onInteractRef]);
+
+  return null;
+}
+
+function ZoomButton({ label, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="grid size-10 place-items-center rounded-panel border border-line-strong bg-surface-2 text-ink hover:bg-surface-3 transition-colors duration-150"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -129,7 +195,9 @@ class ViewerBoundary extends Component {
  * @param {string}  color          body tint (team colour, CSS hex)
  * @param {string}  label          accessible description of the car
  * @param {boolean} autoRotate     slow turntable; ignored for reduced-motion users
- * @param {boolean} zoom           allow wheel/pinch zoom (off by default so the page scrolls over the canvas)
+ * @param {boolean} zoom           zoom buttons, pinch, and Ctrl/⌘ + wheel (a plain wheel still scrolls the page)
+ * @param {object}  sync           camera store from lib/cameraSync: viewers sharing one move together
+ * @param {function} onInteract    called when the user starts dragging or zooming with the pointer
  * @param {string}  fallbackImage  static image shown when 3D is unavailable
  */
 export default function CarViewer({
@@ -138,6 +206,8 @@ export default function CarViewer({
   label,
   autoRotate = false,
   zoom = false,
+  sync,
+  onInteract,
   fallbackImage,
   className = "",
 }) {
@@ -148,11 +218,37 @@ export default function CarViewer({
   const ready = readySrc === src;
   const spin = autoRotate && !reduceMotion;
   const markReady = useCallback(() => setReadySrc(src), [src]);
+  const apiRef = useRef(null);
+  const onInteractRef = useRef(onInteract);
+  useEffect(() => {
+    onInteractRef.current = onInteract;
+  }, [onInteract]);
+
+  // A plain wheel scrolls the page; only Ctrl/⌘ + wheel (and trackpad pinch, which sets ctrlKey) reaches the controls.
+  const wrapRef = useRef(null);
+  const [wheelHint, setWheelHint] = useState(false);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!zoom || !el) return;
+    let timer;
+    const onWheel = (e) => {
+      if (e.ctrlKey || e.metaKey) return;
+      e.stopPropagation();
+      setWheelHint(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setWheelHint(false), 1500);
+    };
+    el.addEventListener("wheel", onWheel, { capture: true });
+    return () => {
+      el.removeEventListener("wheel", onWheel, { capture: true });
+      clearTimeout(timer);
+    };
+  }, [zoom]);
 
   const fallback = (onRetry) => <Unavailable onRetry={onRetry} fallbackImage={fallbackImage} fallbackAlt={label} />;
 
   return (
-    <div className={`relative aspect-[16/10] w-full overflow-hidden ${className}`}>
+    <div ref={wrapRef} className={`relative aspect-[16/10] w-full overflow-hidden ${className}`}>
       {hasWebGL() ? (
         <ViewerBoundary key={src} src={src} fallback={fallback}>
           {!ready && (
@@ -178,16 +274,35 @@ export default function CarViewer({
                 target={[0, 0.35, 0]}
                 enablePan={false}
                 enableZoom={zoom}
-                minDistance={4}
-                maxDistance={11}
+                minDistance={MIN_DISTANCE}
+                maxDistance={MAX_DISTANCE}
                 minPolarAngle={0.15}
                 maxPolarAngle={Math.PI / 2 - 0.05}
                 autoRotate={spin}
                 autoRotateSpeed={0.6}
                 enableDamping={false}
               />
+              <Rig sync={sync} apiRef={apiRef} onInteractRef={onInteractRef} />
             </Canvas>
           </div>
+          {zoom && ready && (
+            <>
+              <div className="absolute bottom-2 right-2 flex gap-2 sm:bottom-3 sm:right-3 sm:flex-col">
+                <ZoomButton label={t("garage.viewer.zoomIn")} onClick={() => apiRef.current?.zoom(ZOOM_STEP)}>
+                  <LuPlus className="size-4" aria-hidden />
+                </ZoomButton>
+                <ZoomButton label={t("garage.viewer.zoomOut")} onClick={() => apiRef.current?.zoom(1 / ZOOM_STEP)}>
+                  <LuMinus className="size-4" aria-hidden />
+                </ZoomButton>
+              </div>
+              <p
+                aria-hidden
+                className={`pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-panel bg-surface-3 px-3 py-1.5 text-xs font-medium text-ink transition-opacity duration-200 ${wheelHint ? "opacity-100" : "opacity-0"}`}
+              >
+                {t("garage.viewer.zoomHint", { key: IS_MAC ? "⌘" : "Ctrl" })}
+              </p>
+            </>
+          )}
         </ViewerBoundary>
       ) : (
         fallback(null)

@@ -1,12 +1,22 @@
 export default {
   title: "Garage",
-  meta: "One generic car per regulation era. Pick two eras to compare them side by side.",
+  description:
+    "Formula 1 cars in 3D, one for each regulation era since 2009: V8, wide cars, ground effect and the 2026 active-aero cars. Compare engines, weight, aero and rules side by side.",
+  meta: "One generic car per regulation era. Look at one, or compare two side by side.",
   viewer: {
     label: "3D model of the {era} car in {team} colours. Drag to rotate.",
     loading: "Loading the 3D car",
     unavailable: "3D view unavailable",
     unavailableHint: "Your browser could not show the 3D model.",
     retry: "Try again",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    zoomHint: "Hold {key} and scroll to zoom",
+  },
+  mode: {
+    label: "View",
+    single: "One car",
+    compare: "Compare",
   },
   eras: {
     2009: "V8",
@@ -15,6 +25,7 @@ export default {
     2026: "Active aero",
   },
   pick: {
+    single: "Car",
     a: "Car A",
     b: "Car B",
     era: "Era",
@@ -24,6 +35,7 @@ export default {
   },
   compare: {
     title: "Regulations compared",
+    titleSingle: "Regulations",
     spec: "Spec",
     onlyDiff: "Only differences",
     count: { one: "{count} of {total} specs differs", other: "{count} of {total} specs differ" },

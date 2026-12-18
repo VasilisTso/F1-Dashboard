@@ -1,12 +1,14 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LuArrowLeftRight, LuExternalLink, LuInfo } from "react-icons/lu";
+import { LuArrowLeftRight, LuColumns2, LuExternalLink, LuInfo, LuSquare } from "react-icons/lu";
 import { Card, PageHeader, Skeleton, TeamStripe } from "../components/ui";
 import { useConstructorStandings } from "../hooks/queries";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useEraFormat } from "../hooks/useEraFormat";
+import { useMetaDescription } from "../hooks/useMetaDescription";
 import { useI18n } from "../i18n/LanguageContext";
-import { ERAS, LATEST_ERA, SPEC_GROUPS, getEra } from "../lib/eras";
+import { createCameraSync } from "../lib/cameraSync";
+import { ERAS, LATEST_ERA, SPEC_GROUPS, getEra, otherEra } from "../lib/eras";
 import { FALLBACK_TEAM_COLOR, getTeamColor, teamColors } from "../lib/teams";
 
 // three.js ships only with this page and the constructor card.
@@ -16,14 +18,12 @@ const selectClass =
   "h-10 rounded-panel border border-line-strong bg-surface-2 px-3 text-sm text-ink hover:border-ink-3";
 const linkClass = "font-medium text-ink underline decoration-line-strong underline-offset-2 hover:decoration-ink";
 
-// Newest era that isn't `id`: the default partner for a comparison.
-const otherEra = (id) => [...ERAS].reverse().find((e) => e.id !== id) ?? LATEST_ERA;
-
 // ?a=<era>&b=<era>&team=<constructorId>; unknown values fall back to the defaults.
+// One car unless `b` is present: `b` in the URL is compare mode.
 function useGarageParams() {
   const [params, setParams] = useSearchParams();
   const a = getEra(params.get("a")) ?? LATEST_ERA;
-  const b = getEra(params.get("b")) ?? otherEra(a.id);
+  const b = params.has("b") ? (getEra(params.get("b")) ?? otherEra(a.id)) : null;
   const team = params.get("team");
 
   const update = useCallback(
@@ -88,7 +88,7 @@ function Credit({ era, className = "" }) {
   );
 }
 
-function CarPanel({ slot, era, color, teamName, onEra }) {
+function CarPanel({ slot, era, color, teamName, onEra, sync, autoRotate, onInteract, wide }) {
   const { t } = useI18n();
   const f = useEraFormat();
   const heading = t(`garage.pick.${slot}`);
@@ -112,7 +112,11 @@ function CarPanel({ slot, era, color, teamName, onEra }) {
           src={era.model}
           color={color}
           label={t("garage.viewer.label", { era: f.label(era), team: teamName })}
-          autoRotate
+          autoRotate={autoRotate}
+          onInteract={onInteract}
+          sync={sync}
+          zoom
+          className={wide ? "lg:aspect-[21/9]" : ""}
         />
       </Suspense>
       <Credit era={era} className="border-t border-line px-4 py-3 sm:px-5" />
@@ -158,28 +162,31 @@ function SpecValue({ parts, differs, label }) {
   );
 }
 
-function Comparison({ a, b }) {
+// One era's specs, or two eras side by side (b set) with the differences marked.
+function SpecTable({ a, b }) {
   const { t, fmt } = useI18n();
   const f = useEraFormat();
   const [onlyDiff, setOnlyDiff] = useState(false);
+  const eras = b ? [a, b] : [a];
 
   const groups = useMemo(
     () =>
       SPEC_GROUPS.map((g) => ({
         id: g.id,
         rows: g.keys.map((key) => {
-          const pa = f.spec(a, key);
-          const pb = f.spec(b, key);
-          return { key, pa, pb, differs: f.specText(pa) !== f.specText(pb) };
+          const parts = (b ? [a, b] : [a]).map((era) => f.spec(era, key));
+          // A single car has nothing to differ from: show every value at full strength.
+          const differs = !b || f.specText(parts[0]) !== f.specText(parts[1]);
+          return { key, parts, differs };
         }),
       })),
     [a, b, f]
   );
   const all = groups.flatMap((g) => g.rows);
   const diffCount = all.filter((r) => r.differs).length;
-  const sameEra = a.id === b.id;
+  const sameEra = b && a.id === b.id;
 
-  const action = (
+  const action = b && (
     <label className="inline-flex h-10 cursor-pointer items-center gap-2 text-sm font-medium text-ink-2">
       <input
         type="checkbox"
@@ -193,22 +200,24 @@ function Comparison({ a, b }) {
   );
 
   return (
-    <Card title={t("garage.compare.title")} action={action} bodyClassName="p-0">
-      <p className="px-4 pt-4 text-sm text-ink-2 sm:px-5" aria-live="polite">
-        {sameEra
-          ? t("garage.compare.empty")
-          : t("garage.compare.count", { count: diffCount, total: fmt.number(all.length) })}
-      </p>
+    <Card title={t(b ? "garage.compare.title" : "garage.compare.titleSingle")} action={action} bodyClassName="p-0">
+      {b && (
+        <p className="px-4 pt-4 text-sm text-ink-2 sm:px-5" aria-live="polite">
+          {sameEra
+            ? t("garage.compare.empty")
+            : t("garage.compare.count", { count: diffCount, total: fmt.number(all.length) })}
+        </p>
+      )}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[30rem] text-left text-sm">
+        <table className={`w-full text-left text-sm ${b ? "min-w-[30rem]" : ""}`}>
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className="label-caps w-[36%] px-4 py-3 sm:px-5">
                 {t("garage.compare.spec")}
               </th>
-              {[a, b].map((era, i) => (
+              {eras.map((era, i) => (
                 <th key={i} scope="col" className="label-caps px-4 py-3 sm:px-5">
-                  <span className="sr-only">{t(`garage.pick.${i ? "b" : "a"}`)}: </span>
+                  {b && <span className="sr-only">{t(`garage.pick.${i ? "b" : "a"}`)}: </span>}
                   {f.label(era)}
                 </th>
               ))}
@@ -220,28 +229,27 @@ function Comparison({ a, b }) {
             return (
               <tbody key={g.id}>
                 <tr>
-                  <th scope="colgroup" colSpan={3} className="label-caps px-4 pb-2 pt-6 sm:px-5">
+                  <th scope="colgroup" colSpan={eras.length + 1} className="label-caps px-4 pb-2 pt-6 sm:px-5">
                     {t(`garage.groups.${g.id}`)}
                   </th>
                 </tr>
-                {rows.map(({ key, pa, pb, differs }) => {
+                {rows.map(({ key, parts, differs }) => {
                   const name = t(`garage.spec.${key}`);
                   return (
                     <tr key={key} className="border-t border-line">
                       <th scope="row" className={`px-4 py-3 align-top font-medium sm:px-5 ${differs ? "text-ink" : "text-ink-2"}`}>
                         {name}
-                        <span className="sr-only">
-                          {" "}
-                          ({t(differs ? "garage.compare.differs" : "garage.compare.same")})
-                        </span>
+                        {b && (
+                          <span className="sr-only">
+                            {" "}
+                            ({t(differs ? "garage.compare.differs" : "garage.compare.same")})
+                          </span>
+                        )}
                       </th>
-                      {[
-                        [a, pa],
-                        [b, pb],
-                      ].map(([era, parts], i) => (
+                      {eras.map((era, i) => (
                         <td key={i} className="px-4 py-3 align-top sm:px-5">
                           <SpecValue
-                            parts={parts}
+                            parts={parts[i]}
                             differs={differs}
                             label={t("garage.compare.source", { spec: name, era: f.label(era) })}
                           />
@@ -288,6 +296,7 @@ function Credits() {
 function Garage() {
   const { t } = useI18n();
   useDocumentTitle(t("garage.title"));
+  useMetaDescription(t("garage.description"));
   const { a, b, team: teamParam, update } = useGarageParams();
   const options = useTeamOptions(teamParam);
 
@@ -295,17 +304,46 @@ function Garage() {
   const team = teamParam === "none" ? null : teamParam && teamColors[teamParam] ? teamParam : (options[0]?.id ?? null);
   const color = team ? getTeamColor(team) : FALLBACK_TEAM_COLOR;
   const teamName = options.find((o) => o.id === team)?.name ?? t("garage.pick.neutral");
+  const compare = b != null;
+
+  // Both viewers share one camera. Car A turns slowly until the user first drags or zooms; car B follows it.
+  const [sync] = useState(createCameraSync);
+  const [spinning, setSpinning] = useState(true);
+  const stopSpin = useCallback(() => setSpinning(false), []);
+
+  const modes = [
+    { id: "single", icon: <LuSquare className="size-4" aria-hidden />, on: !compare, set: () => update({ b: null }) },
+    { id: "compare", icon: <LuColumns2 className="size-4" aria-hidden />, on: compare, set: () => update({ b: otherEra(a.id).id }) },
+  ];
 
   const actions = (
     <>
-      <button
-        type="button"
-        onClick={() => update({ a: b.id, b: a.id })}
-        className="inline-flex h-10 items-center gap-2 rounded-panel border border-line-strong px-4 text-sm font-medium text-ink hover:bg-surface-3 transition-colors duration-150"
-      >
-        <LuArrowLeftRight className="size-4" aria-hidden />
-        {t("garage.pick.swap")}
-      </button>
+      <div role="group" aria-label={t("garage.mode.label")} className="inline-flex rounded-panel border border-line-strong p-0.5">
+        {modes.map(({ id, icon, on, set }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={on}
+            onClick={on ? undefined : set}
+            className={`inline-flex h-9 items-center gap-2 rounded-[calc(var(--radius-panel)-2px)] px-3 text-sm font-medium transition-colors duration-150 ${
+              on ? "bg-surface-3 text-ink" : "text-ink-2 hover:text-ink"
+            }`}
+          >
+            {icon}
+            {t(`garage.mode.${id}`)}
+          </button>
+        ))}
+      </div>
+      {compare && (
+        <button
+          type="button"
+          onClick={() => update({ a: b.id, b: a.id })}
+          className="inline-flex h-10 items-center gap-2 rounded-panel border border-line-strong px-4 text-sm font-medium text-ink hover:bg-surface-3 transition-colors duration-150"
+        >
+          <LuArrowLeftRight className="size-4" aria-hidden />
+          {t("garage.pick.swap")}
+        </button>
+      )}
       <label className="flex items-center gap-3">
         <span className="label-caps">{t("garage.pick.colour")}</span>
         <TeamStripe color={color} className="h-8" />
@@ -324,12 +362,32 @@ function Garage() {
   return (
     <>
       <PageHeader title={t("garage.title")} meta={t("garage.meta")} actions={actions} />
-      <div className="mb-8 grid gap-6 md:grid-cols-2">
-        <CarPanel slot="a" era={a} color={color} teamName={teamName} onEra={(id) => update({ a: id })} />
-        <CarPanel slot="b" era={b} color={color} teamName={teamName} onEra={(id) => update({ b: id })} />
+      <div className={`mb-8 grid gap-6 ${compare ? "md:grid-cols-2" : ""}`}>
+        <CarPanel
+          slot={compare ? "a" : "single"}
+          era={a}
+          color={color}
+          teamName={teamName}
+          onEra={(id) => update({ a: id })}
+          sync={sync}
+          autoRotate={spinning}
+          onInteract={stopSpin}
+          wide={!compare}
+        />
+        {compare && (
+          <CarPanel
+            slot="b"
+            era={b}
+            color={color}
+            teamName={teamName}
+            onEra={(id) => update({ b: id })}
+            sync={sync}
+            onInteract={stopSpin}
+          />
+        )}
       </div>
       <div className="mb-8">
-        <Comparison a={a} b={b} />
+        <SpecTable a={a} b={b} />
       </div>
       <Credits />
     </>
