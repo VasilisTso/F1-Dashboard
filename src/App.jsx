@@ -7,6 +7,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ErrorState, Skeleton, SkeletonRows } from "./components/ui";
 import { useT } from "./i18n/LanguageContext";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
+import { useCanonical, useNoIndex } from "./hooks/useCanonical";
 import Overview from "./pages/Overview";
 
 // Overview is the landing page and stays in the main bundle; the rest load on first visit
@@ -30,6 +31,7 @@ function PageFallback() {
 function NotFound() {
   const t = useT();
   useDocumentTitle(t("common.error.notFoundTitle"));
+  useNoIndex();
   return <ErrorState title={t("common.error.notFoundTitle")} titleAs="h1" message={t("common.error.notFoundMessage")} />;
 }
 
@@ -38,6 +40,7 @@ function App() {
   const openNav = useCallback(() => setNavOpen(true), []);
   const closeNav = useCallback(() => setNavOpen(false), []);
   const { pathname } = useLocation();
+  useCanonical();
   // List pages use extra room on wide screens; detail pages keep the 1280px reading column.
   const isListPage = /^\/(overview|drivers|constructors|races)\/?$/.test(pathname);
 
