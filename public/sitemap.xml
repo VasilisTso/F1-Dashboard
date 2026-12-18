@@ -21,6 +21,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://f1-dashboard-vt.vercel.app/garage</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://f1-dashboard-vt.vercel.app/play</loc>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>

@@ -10,6 +10,7 @@ export default {
     drivers: "Drivers",
     constructors: "Constructors",
     races: "Races",
+    garage: "Garage",
     play: "Play",
   },
   footer: {
