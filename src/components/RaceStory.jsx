@@ -1,9 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useMemo, useRef, useState } from "react";
 import { LuChartLine } from "react-icons/lu";
 import { useRaceStory } from "../hooks/queries";
 import { useI18n } from "../i18n/LanguageContext";
 import { buildStory, FIRST_LAP_SEASON, FIRST_PIT_SEASON } from "../lib/raceStory";
-import { Card, ErrorState } from "./ui";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { Card, ErrorState, Skeleton } from "./ui";
+
+// Recharts comes with the charts, so it only loads once there is a story to draw.
+const RaceCharts = lazy(() => import("./RaceCharts"));
 
 function Progress({ progress }) {
   const { t } = useI18n();
@@ -114,7 +118,18 @@ function RaceStory({ race }) {
   if (season < FIRST_LAP_SEASON) {
     body = <p className="text-sm text-ink-2">{t("races.story.noLapsBefore", { season: FIRST_LAP_SEASON })}</p>;
   } else if (story) {
-    body = <Summary story={story} season={season} provisional={data.provisional} />;
+    body = (
+      <>
+        <Summary story={story} season={season} provisional={data.provisional} />
+        <div className="mt-6 border-t border-line pt-6">
+          <ErrorBoundary titleAs="p">
+            <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+              <RaceCharts story={story} />
+            </Suspense>
+          </ErrorBoundary>
+        </div>
+      </>
+    );
   } else if (data && !data.provisional) {
     body = <p className="text-sm text-ink-2">{t("races.story.noLaps")}</p>;
   } else if (!requested) {

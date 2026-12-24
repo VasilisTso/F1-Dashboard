@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { buildStints, buildStory, compactRace, paceRange, parseDuration } from "./raceStory";
+import {
+  buildStints,
+  buildStory,
+  compactRace,
+  countLeadChanges,
+  driverFacts,
+  formatDuration,
+  paceRange,
+  parseDuration,
+  pickPace,
+  pickSelected,
+  pickShown,
+} from "./raceStory";
 
 const DAY = 24 * 60 * 60 * 1000;
 const RACE_DATE = "2020-11-29";
@@ -102,6 +114,26 @@ describe("buildStory", () => {
     expect(byId(s, "dns")).toMatchObject({ started: false, start: null, positions: [] });
   });
 
+  it("tells drivers who stopped from those who were only lapped", () => {
+    const s = story(
+      [lap(1, ["a", "b", "c", "d", "e"]), lap(2, ["a"])],
+      [],
+      [
+        result("a", 1, 1),
+        result("b", 2, 2, { status: "+1 Lap" }),
+        result("c", 3, 3, { status: "Engine" }),
+        result("d", 4, 4, { positionText: "R", status: "+1 Lap" }),
+        result("e", 5, 5, { positionText: "D", status: "Disqualified" }),
+      ]
+    );
+    expect(s.drivers.filter((d) => d.stopped).map((d) => d.id)).toEqual(["c", "d"]);
+  });
+
+  it("counts a driver who withdrew after racing as a starter", () => {
+    const s = story([lap(1, ["a", "b"])], [], [result("a", 1, 1), result("b", 2, 2, { status: "Withdrew", laps: "1" })]);
+    expect(byId(s, "b")).toMatchObject({ started: true, start: 2, lastLap: 1 });
+  });
+
   it("starts pit-lane drivers (grid 0) at the back, one slot each", () => {
     const s = story(
       [lap(1, ["a", "b", "c", "d"])],
@@ -148,4 +180,52 @@ describe("paceRange", () => {
     expect(paceRange([{ times: [90000, 91000] }])).toEqual({ min: 90000, max: 91000 });
   });
   it("is null without times", () => expect(paceRange([{ times: [] }])).toBeNull());
+});
+
+describe("formatDuration", () => {
+  it("prints what parseDuration reads", () => {
+    for (const text of ["26.950", "1:32.064", "19:23.979", "1:02:03.500", "0.007"])
+      expect(formatDuration(parseDuration(text))).toBe(text);
+  });
+});
+
+describe("chart selection", () => {
+  // Eight finishers in grid order reversed from 6th down: "h" climbs from 12th to 8th.
+  const ids = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const results = [
+    ...ids.map((id, i) => result(id, i + 1, id === "h" ? 12 : i + 1)),
+    result("crash", 9, 9, { positionText: "R", status: "Collision", laps: "0" }),
+    result("dns", 10, 10, { positionText: "W", status: "Did not start", laps: "0" }),
+  ];
+  const s = story([lap(1, ids), lap(2, ids), lap(3, ids)], [], results);
+  const idsOf = (list) => list.map((d) => d.id);
+
+  it("reads up to two drivers from the URL and ignores the rest", () => {
+    expect(idsOf(pickSelected(s.drivers, ["g", "b"]))).toEqual(["g", "b"]);
+    expect(idsOf(pickSelected(s.drivers, ["nobody", "b"]))).toEqual(["b"]);
+    expect(idsOf(pickSelected(s.drivers, ["b", "b"]))).toEqual(["b"]);
+    expect(idsOf(pickSelected(s.drivers, ["dns", null]))).toEqual([]);
+  });
+  it("shows the top 5, the biggest climber and the followed drivers", () => {
+    expect(idsOf(pickShown(s, []))).toEqual(["a", "b", "c", "d", "e", "h"]);
+    expect(idsOf(pickShown(s, [byId(s, "crash")]))).toEqual(["a", "b", "c", "d", "e", "h", "crash"]);
+  });
+  it("fills the pace chart with the best finishers", () => {
+    expect(idsOf(pickPace(s.drivers, []))).toEqual(["a", "b"]);
+    expect(idsOf(pickPace(s.drivers, [byId(s, "a")]))).toEqual(["a", "b"]);
+    expect(idsOf(pickPace(s.drivers, [byId(s, "g")]))).toEqual(["g", "a"]);
+  });
+});
+
+describe("race facts", () => {
+  const s = story(
+    [lap(1, ["a", "b"], "1:40.000"), lap(2, ["b", "a"], "1:31.000"), lap(3, ["a", "b"], "1:30.000")],
+    [],
+    [result("a", 1, 3), result("b", 2, 1), result("crash", 3, 3, { positionText: "R", status: "Collision", laps: "0" })]
+  );
+  it("counts lead changes between laps, not from the grid", () => expect(countLeadChanges(s.drivers, 3)).toBe(2));
+  it("sums up one driver", () => {
+    expect(driverFacts(byId(s, "a"))).toEqual({ best: 1, worst: 3, fastest: { ms: 90000, lap: 3 }, median: 91000 });
+    expect(driverFacts(byId(s, "crash"))).toEqual({ best: null, worst: null, fastest: null, median: null });
+  });
 });

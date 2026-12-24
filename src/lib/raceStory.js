@@ -46,9 +46,17 @@ export function compactRace(lapRows, stopRows, race, now = Date.now()) {
 }
 
 const DNS_STATUS = /^(did not (start|qualify|prequalify)|withdrew|107% rule)$/i;
-const didStart = (result) => !["W", "F"].includes(result.positionText) && !DNS_STATUS.test(result.status ?? "");
+// Laps settle it: "Withdrew" is also used for a car retired near the end (Magnussen, Turkey 2020).
+const didStart = (result) =>
+  Number(result.laps) > 0 || (!["W", "F"].includes(result.positionText) && !DNS_STATUS.test(result.status ?? ""));
 // Numeric positionText = classified; letters are codes such as R or D.
 const isClassified = (result) => /^\d+$/.test(result.positionText);
+
+// Stopped before the flag, so their line ends early. A car that broke down late can still be classified
+// (Pérez, Bahrain 2020); one that was only lapped did finish.
+const FINISH_STATUS = /^(finished|lapped|\+\d+ laps?)$/i;
+const didStop = (result) =>
+  result.positionText === "R" || (isClassified(result) && !FINISH_STATUS.test(result.status ?? ""));
 
 // Runs of laps between stops, [{ from, to }]. A stop on the last lap leaves no stint after it.
 export function buildStints(stops, lastLap) {
@@ -89,6 +97,7 @@ export function buildStory(data, results) {
       classified: isClassified(r),
       positionText: r.positionText,
       status: r.status,
+      stopped: starts && pos.length < data.lapCount && didStop(r),
       lastLap: pos.length,
       positions: starts
         ? [{ lap: 0, pos: start }, ...pos.map((p, i) => ({ lap: i + 1, pos: p })).filter((p) => p.pos)]
@@ -137,4 +146,60 @@ export function paceRange(drivers) {
   if (!times.length) return null;
   const median = times[Math.floor(times.length / 2)];
   return { min: times[0], max: Math.min(times.at(-1), Math.round(median * 1.25)) };
+}
+
+// 26950 -> "26.950", 92064 -> "1:32.064", 3723500 -> "1:02:03.500": the way timing screens print it.
+export function formatDuration(ms) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const hours = Math.floor(ms / 3600000);
+  const minutes = Math.floor(ms / 60000) % 60;
+  const seconds = Math.floor(ms / 1000) % 60;
+  const rest = String(ms % 1000).padStart(3, "0");
+  if (hours) return `${hours}:${pad(minutes)}:${pad(seconds)}.${rest}`;
+  return minutes ? `${minutes}:${pad(seconds)}.${rest}` : `${seconds}.${rest}`;
+}
+
+// The followed driver and the one compared with them, from the URL (`?a=norris&b=piastri`).
+// Unknown names, non-starters and repeats are dropped.
+export const pickSelected = (drivers, ids) =>
+  [...new Set(ids)].map((id) => drivers.find((d) => d.id === id && d.started)).filter(Boolean).slice(0, 2);
+
+// Drivers shown where room is short: the top 5, the biggest climber and whoever is followed.
+export function pickShown(story, selected) {
+  const ids = new Set([...story.summary.climbs, ...selected].map((d) => d.id));
+  return story.drivers.filter((d) => d.started && (d.finish <= 5 || ids.has(d.id)));
+}
+
+// Two drivers for the pace chart: the selected ones, topped up with the best finishers who have times.
+export function pickPace(drivers, selected) {
+  const others = drivers.filter((d) => d.times.some(Boolean) && !selected.includes(d));
+  return [...selected, ...others].slice(0, 2);
+}
+
+// How often the driver in front at the end of a lap differs from the lap before.
+export function countLeadChanges(drivers, lapCount) {
+  let changes = 0;
+  let leader = null;
+  for (let lap = 1; lap <= lapCount; lap++) {
+    const now = drivers.find((d) => d.positions.some((p) => p.lap === lap && p.pos === 1))?.id;
+    if (!now) continue;
+    if (leader && now !== leader) changes++;
+    leader = now;
+  }
+  return changes;
+}
+
+// One driver's race in numbers: best and worst position (grid slot included), fastest and median lap.
+// Null parts where there are no laps or times.
+export function driverFacts(driver) {
+  const positions = driver.lastLap
+    ? driver.positions.filter((p) => p.lap > 0 || driver.grid > 0).map((p) => p.pos)
+    : [];
+  const times = driver.times.filter(Boolean).sort((a, b) => a - b);
+  return {
+    best: positions.length ? Math.min(...positions) : null,
+    worst: positions.length ? Math.max(...positions) : null,
+    fastest: times.length ? { ms: times[0], lap: driver.times.indexOf(times[0]) + 1 } : null,
+    median: times.length ? times[Math.floor(times.length / 2)] : null,
+  };
 }
