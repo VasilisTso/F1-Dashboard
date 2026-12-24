@@ -108,6 +108,7 @@ export default {
     model: "{title} by {author}",
     licence: "Licence",
     source: "Model page",
+    all: "All credits and licences",
     changes: "Changes: textures and decals removed, body tinted at runtime, compressed.",
   },
   card: {

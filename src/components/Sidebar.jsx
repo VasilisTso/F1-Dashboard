@@ -65,14 +65,36 @@ function NavList({ id }) {
   );
 }
 
+const FOOTER_LINKS = [
+  { to: "/credits", labelKey: "common.footer.credits" },
+  { to: "/privacy", labelKey: "common.footer.privacy" },
+];
+
 function Footer() {
+  const { withSeason } = useSeason();
   const t = useT();
   return (
-    <p className="text-xs text-ink-3 leading-relaxed">
-      © {new Date().getFullYear()} Vasilis Tsomakas.
-      <br />
-      {t("common.footer.data")}
-    </p>
+    <div className="text-xs text-ink-3 leading-relaxed">
+      <nav aria-label={t("common.footer.label")}>
+        <ul className="mb-2 flex flex-wrap gap-x-4">
+          {FOOTER_LINKS.map(({ to, labelKey }) => (
+            <li key={to}>
+              <NavLink
+                to={withSeason(to)}
+                className={({ isActive }) =>
+                  `inline-flex min-h-6 items-center rounded-sm font-medium underline decoration-line-strong hover:text-ink hover:decoration-ink ${
+                    isActive ? "text-ink" : "text-ink-2"
+                  }`
+                }
+              >
+                {t(labelKey)}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p>© {new Date().getFullYear()} Vasilis Tsomakas</p>
+    </div>
   );
 }
 

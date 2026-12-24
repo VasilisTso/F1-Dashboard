@@ -4,11 +4,13 @@ import { useLocation } from "react-router-dom";
 export const SITE_URL = "https://f1-dashboard-vt.vercel.app";
 
 // Keeps <link rel="canonical"> and og:url in step with the route. Only `season` changes what a
-// page shows, so every other query param is dropped; "/" redirects to /overview. The game page
-// and the Garage are the same in every season.
+// page shows, so every other query param is dropped; "/" redirects to /overview. The pages
+// in SEASONLESS are the same in every season.
+const SEASONLESS = ["/play", "/garage", "/privacy", "/credits"];
+
 export function useCanonical() {
   const { pathname, search } = useLocation();
-  const season = pathname === "/play" || pathname === "/garage" ? null : new URLSearchParams(search).get("season");
+  const season = SEASONLESS.includes(pathname) ? null : new URLSearchParams(search).get("season");
   const path = pathname === "/" ? "/overview" : pathname;
   const url = SITE_URL + path + (season ? `?season=${encodeURIComponent(season)}` : "");
 

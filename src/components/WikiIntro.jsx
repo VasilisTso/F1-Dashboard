@@ -1,6 +1,7 @@
 import { LuExternalLink } from "react-icons/lu";
 import { Card, Skeleton } from "./ui";
 import { useI18n } from "../i18n/LanguageContext";
+import { wikiFilePage } from "../lib/wiki";
 
 // "About" card from a Wikipedia summary (see getWikiSummary). The link goes to the article actually
 // shown; in Greek, a note says when only the English article exists.
@@ -9,6 +10,8 @@ export function WikiIntro({ wiki, isPending, fallbackUrl }) {
   const href = wiki?.content_urls?.desktop?.page ?? fallbackUrl;
   // Only a real fallback: placeholder data from the previous language was requested in that language.
   const fellBack = wiki && wiki.requested === lang && wiki.lang !== lang;
+  // Photos and logos have their own licences, stated on the file page.
+  const imagePage = wikiFilePage(wiki?.thumbnail?.source);
   return (
     <Card title={t("common.wiki.about")} className="h-full">
       {isPending ? (
@@ -38,6 +41,32 @@ export function WikiIntro({ wiki, isPending, fallbackUrl }) {
               {t("common.wiki.readMore")} <LuExternalLink className="size-3.5" aria-hidden />
               <span className="sr-only">{t("common.wiki.newTab")}</span>
             </a>
+          )}
+          {(wiki?.extract || imagePage) && (
+            <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-3">
+              {wiki?.extract && (
+                <a
+                  href="https://creativecommons.org/licenses/by-sa/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-line-strong hover:text-ink"
+                >
+                  {t("common.wiki.textLicence")}
+                  <span className="sr-only"> {t("common.wiki.newTab")}</span>
+                </a>
+              )}
+              {imagePage && (
+                <a
+                  href={imagePage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-line-strong hover:text-ink"
+                >
+                  {t("common.wiki.imageCredit")}
+                  <span className="sr-only"> {t("common.wiki.newTab")}</span>
+                </a>
+              )}
+            </p>
           )}
         </>
       )}

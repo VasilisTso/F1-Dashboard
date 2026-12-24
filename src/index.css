@@ -74,7 +74,7 @@
   /* Wide desktop: list pages widen and re-flow above this (see DESIGN.md Layout). */
   --breakpoint-wide: 105rem;
   /* Archivo has no Greek: Noto Sans (wdth 62.5–100, so the condensed 68% cut holds) fills those glyphs. */
-  --font-sans: "Archivo", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", "Noto Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-panel: 6px;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Drawn for this project: a timing tower's top three rows, leaning forward. -->
+  <rect width="48" height="48" rx="9" fill="#0e1013"/>
+  <path fill="#e10600" d="M15 11h26l-4 7H11z"/>
+  <path fill="#f2f4f7" d="M11.5 21h19l-4 7h-19z"/>
+  <path fill="#f2f4f7" d="M8 31h12l-4 7H4z"/>
+</svg>

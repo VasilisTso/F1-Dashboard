@@ -42,6 +42,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build
 npm run lint
+npm run licenses # refresh public/licenses.txt after changing dependencies
 ```
 
 No API keys or environment variables are needed.
@@ -74,4 +75,4 @@ No API keys or environment variables are needed.
 
 ---
 
-Not affiliated with Formula 1. Data from the Jolpica F1 API and Wikipedia.
+Not affiliated with Formula 1. Data from the Jolpica F1 API and Wikipedia. Sources, licences and changes: [/credits](https://f1-dashboard-vt.vercel.app/credits). Privacy: [/privacy](https://f1-dashboard-vt.vercel.app/privacy).

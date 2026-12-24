@@ -9,6 +9,9 @@ import { MotionConfig } from "motion/react";
 import { Analytics } from "@vercel/analytics/react";
 import { SeasonProvider } from "./context/SeasonContext";
 import { LanguageProvider } from "./i18n/LanguageContext";
+// Self-hosted fonts (no requests to Google); wdth.css has the width axis the condensed headings need.
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/noto-sans/wdth.css";
 import './index.css'
 import App from './App.jsx'
 import { WEEK } from "./hooks/queries";

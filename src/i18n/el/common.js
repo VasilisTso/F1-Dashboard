@@ -14,7 +14,9 @@ export default {
     play: "Παιχνίδι",
   },
   footer: {
-    data: "Δεδομένα: Jolpica F1 API. Χαράξεις πιστών: bacinger/f1-circuits (MIT). Χωρίς σχέση με τη Formula 1.",
+    label: "Σχετικά με τον ιστότοπο",
+    credits: "Πηγές",
+    privacy: "Απόρρητο",
   },
   theme: {
     toLight: "Αλλαγή σε φωτεινό θέμα",
@@ -74,6 +76,8 @@ export default {
   outcome: { R: "DNF", D: "DSQ", E: "EXC", W: "DNS", F: "DNQ", N: "NC" },
   wiki: {
     none: "Δεν υπάρχει διαθέσιμη περίληψη.",
+    textLicence: "Κείμενο: Wikipedia, CC BY-SA 4.0",
+    imageCredit: "Δημιουργός και άδεια εικόνας",
     about: "Σχετικά",
     readMore: "Διάβασε περισσότερα στη Wikipedia",
     newTab: "(ανοίγει σε νέα καρτέλα)",
