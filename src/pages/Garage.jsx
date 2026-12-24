@@ -1,11 +1,12 @@
 import { Suspense, lazy, useCallback, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { LuArrowLeftRight, LuColumns2, LuExternalLink, LuInfo, LuSquare } from "react-icons/lu";
 import { Card, PageHeader, Skeleton, TeamStripe } from "../components/ui";
 import { useConstructorStandings } from "../hooks/queries";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useEraFormat } from "../hooks/useEraFormat";
 import { useMetaDescription } from "../hooks/useMetaDescription";
+import { useSeason } from "../context/SeasonContext";
 import { useI18n } from "../i18n/LanguageContext";
 import { createCameraSync } from "../lib/cameraSync";
 import { ERAS, LATEST_ERA, SPEC_GROUPS, getEra, otherEra } from "../lib/eras";
@@ -273,6 +274,7 @@ function SpecTable({ a, b }) {
 
 function Credits() {
   const t = useI18n().t;
+  const { withSeason } = useSeason();
   const f = useEraFormat();
   return (
     <Card title={t("garage.credits.title")}>
@@ -289,6 +291,11 @@ function Credits() {
         ))}
       </ul>
       <p className="mt-3 text-xs text-ink-2">{t("garage.credits.changes")}</p>
+      <p className="mt-3 text-sm">
+        <Link to={withSeason("/credits")} className={linkClass}>
+          {t("garage.credits.all")}
+        </Link>
+      </p>
     </Card>
   );
 }

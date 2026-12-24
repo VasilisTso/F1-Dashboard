@@ -289,7 +289,7 @@ One radius (6px, `panel`) for panels, controls, nav items, countdown cells and s
 - Times are shown in the device's zone and the zone is named once per block, never per time: clock icon + "Times in Athens · GMT+2" in meta `ink-3` (IANA city + short offset at the event date). Each `<time>` carries the UTC equivalent as a tooltip. Used in the weekend schedule header, under the Races page meta and under the race page header.
 
 ### Navigation
-- **Rail items:** 40px rows, 18px icon + label, body-small 500, `ink-2`; hover `surface-3` + `ink`; active is a solid red block (`accent` fill, white text). The wordmark (F1 mark + condensed "DASH" in `accent-ink`) heads the rail; a meta-size footer with attribution and non-affiliation sits at the bottom.
+- **Rail items:** 40px rows, 18px icon + label, body-small 500, `ink-2`; hover `surface-3` + `ink`; active is a solid red block (`accent` fill, white text). The wordmark (F1 mark + condensed "DASH" in `accent-ink`) heads the rail; a meta-size footer with the Credits and Privacy links and the copyright line sits at the bottom.
 - **Mobile:** identical list in the drawer; closes after navigation. The drawer slides in from the left (320ms ease-out-expo) over a backdrop fading to 60% black and slides out quicker (200ms ease-in) before leaving the top layer (`@starting-style` + discrete `display`/`overlay` transitions, `.drawer` in `index.css`). Reduced motion: opacity only.
 
 ### Timing-Tower Row (signature)

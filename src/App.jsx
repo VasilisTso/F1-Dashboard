@@ -20,6 +20,8 @@ const DriverDetail = lazy(() => import("./pages/DriverDetail"));
 const RaceDetail = lazy(() => import("./pages/RaceDetail"));
 const Play = lazy(() => import("./pages/Play"));
 const Garage = lazy(() => import("./pages/Garage"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Credits = lazy(() => import("./pages/Credits"));
 
 function PageFallback() {
   return (
@@ -74,6 +76,8 @@ function App() {
                   <Route path="/races/:season/:round" element={<RaceDetail />} />
                   <Route path="/garage" element={<Garage />} />
                   <Route path="/play" element={<Play />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/credits" element={<Credits />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>

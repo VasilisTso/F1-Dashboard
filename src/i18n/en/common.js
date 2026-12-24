@@ -14,7 +14,9 @@ export default {
     play: "Play",
   },
   footer: {
-    data: "Data: Jolpica F1 API. Circuit layouts: bacinger/f1-circuits (MIT). Not affiliated with Formula 1.",
+    label: "About this site",
+    credits: "Credits",
+    privacy: "Privacy",
   },
   theme: {
     toLight: "Switch to light theme",
@@ -73,6 +75,8 @@ export default {
   outcome: { R: "DNF", D: "DSQ", E: "EXC", W: "DNS", F: "DNQ", N: "NC" },
   wiki: {
     none: "No summary available.",
+    textLicence: "Text: Wikipedia, CC BY-SA 4.0",
+    imageCredit: "Image author and licence",
     about: "About",
     readMore: "Read more on Wikipedia",
     newTab: "(opens in a new tab)",
