@@ -4,6 +4,7 @@ import * as api from "../api/jolpica";
 import { useSeason } from "../context/SeasonContext";
 import { useI18n } from "../i18n/LanguageContext";
 import { circuitLayout } from "../lib/circuits";
+import { compactRace, FIRST_PIT_SEASON } from "../lib/raceStory";
 
 const HOUR = 60 * 60 * 1000;
 export const WEEK = 7 * 24 * HOUR;
@@ -160,6 +161,57 @@ export const useRace = (season, round) =>
     enabled: !!season && !!round,
     ...(Number(season) < new Date().getFullYear() ? HISTORY : LIVE),
   });
+
+// Pages of race stories still being loaded, so a retry (or coming back to the race) fetches only
+// the missing ones. Dropped once the story is complete; only its compact form is cached.
+const storyPages = new Map();
+const RECHECK = 5 * 60 * 1000;
+
+// Lap-by-lap data of a finished race (`race` from useRace): about a dozen requests, so nothing is
+// fetched until `enabled`. A cached story is returned either way. `progress` is { loaded, total }
+// in requests, null until the first one lands.
+export function useRaceStory(race, { enabled = false } = {}) {
+  const { season, round } = race;
+  const [progress, setProgress] = useState(null);
+  const query = useQuery({
+    queryKey: ["raceStory", season, round],
+    queryFn: async ({ signal }) => {
+      const key = `${season}/${round}`;
+      if (!storyPages.has(key)) storyPages.set(key, { laps: {}, stops: {} });
+      const pages = storyPages.get(key);
+      const hasPits = Number(season) >= FIRST_PIT_SEASON;
+      let lapPages = 0;
+      const report = () =>
+        setProgress({
+          loaded: Object.keys(pages.laps).length + Object.keys(pages.stops).length,
+          total: lapPages + (hasPits ? Math.max(1, Object.keys(pages.stops).length) : 0),
+        });
+      const laps = await api.getRaceLaps(season, round, {
+        pages: pages.laps,
+        signal,
+        onPage: (rows) => {
+          lapPages = Math.max(1, Math.ceil(rows / 100));
+          report();
+        },
+      });
+      // No laps means no stops either: don't ask.
+      const stops =
+        hasPits && laps.length
+          ? await api.getRacePitStops(season, round, { pages: pages.stops, signal, onPage: report })
+          : [];
+      storyPages.delete(key);
+      return compactRace(laps, stops, race);
+    },
+    enabled,
+    retry: false, // per-request retries happen inside
+    ...HISTORY,
+    // Laps can arrive later than the result: until they're all in, the answer is short-lived
+    // (and never saved, see main.jsx).
+    staleTime: (q) => (q.state.data?.provisional ? RECHECK : WEEK),
+    refetchInterval: (q) => (q.state.data?.provisional && !q.state.data.lapCount ? RECHECK : false),
+  });
+  return { ...query, progress };
+}
 
 export const useConstructor = (constructorId) =>
   useQuery({

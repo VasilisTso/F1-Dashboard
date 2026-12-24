@@ -17,10 +17,35 @@ const throttle = () => {
   return new Promise((resolve) => setTimeout(resolve, wait));
 };
 
-const get = async (path, params) => {
+const get = async (path, params, signal) => {
   await throttle();
-  const res = await http.get(path, { params });
+  const res = await http.get(path, { params, signal });
   return res.data.MRData;
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// How long to wait before asking again: the server's own Retry-After (seconds) when it sends one,
+// plus a small margin, else a growing backoff.
+const retryWait = (err, attempt) => {
+  const seconds = Number(err.response?.headers?.["retry-after"]);
+  return seconds > 0 ? seconds * 1000 + 250 : 4000 * 2 ** attempt;
+};
+const MAX_WAIT_MS = 60 * 1000; // longer than this (the hourly limit), fail and let the user decide
+
+// Long sequential runs eventually hit Jolpica's rate limit; back off and retry that one request
+// instead of failing (and later restarting) the whole run.
+const getWithRetry = async (path, { params, signal, tries = 4 } = {}) => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      signal?.throwIfAborted();
+      return await get(path, params, signal);
+    } catch (err) {
+      const wait = retryWait(err, attempt);
+      if (signal?.aborted || attempt >= tries - 1 || wait > MAX_WAIT_MS) throw err;
+      await sleep(wait);
+    }
+  }
 };
 
 // "Total" of a collection without downloading it.
@@ -108,6 +133,49 @@ export const getRace = async (season, round) => {
   };
 };
 
+// Every page of a paginated race endpoint. `pages` ({ [offset]: MRData }) belongs to the caller and is
+// filled in place, so after a failure the next call only asks for the pages still missing. One failed
+// page doesn't stop the others; a second failure does, since the service is then likely down.
+const loadPages = async (path, pages, { onPage, signal } = {}) => {
+  let total = Infinity;
+  let failure = null;
+  for (let offset = 0; offset < total; offset += PAGE_LIMIT) {
+    if (!pages[offset]) {
+      try {
+        pages[offset] = await getWithRetry(path, { params: { limit: PAGE_LIMIT, offset }, signal, tries: 3 });
+      } catch (err) {
+        if (signal?.aborted || failure || offset === 0) throw err;
+        failure = err;
+        continue;
+      }
+    }
+    total = Number(pages[offset].total) || 0;
+    onPage?.(total);
+  }
+  if (failure) throw failure;
+  return Object.values(pages); // integer keys: already in offset order
+};
+
+// Every lap of a race as [{ number, timings: [{ driverId, time, position }] }]. A lap can straddle
+// two pages, so timings are merged by lap number. `onPage(totalRows)` runs after each page.
+export const getRaceLaps = async (season, round, { pages = {}, ...options } = {}) => {
+  const byLap = new Map();
+  for (const page of await loadPages(`/${season}/${round}/laps.json`, pages, options)) {
+    for (const lap of page.RaceTable.Races[0]?.Laps ?? []) {
+      const number = Number(lap.number);
+      if (!byLap.has(number)) byLap.set(number, []);
+      byLap.get(number).push(...lap.Timings);
+    }
+  }
+  return [...byLap].map(([number, timings]) => ({ number, timings })).sort((a, b) => a.number - b.number);
+};
+
+// Every pit stop of a race: [{ driverId, lap, stop, time, duration }]. Same options as getRaceLaps.
+export const getRacePitStops = async (season, round, { pages = {}, ...options } = {}) =>
+  (await loadPages(`/${season}/${round}/pitstops.json`, pages, options)).flatMap(
+    (page) => page.RaceTable.Races[0]?.PitStops ?? []
+  );
+
 // ---- Drivers ---------------------------------------------------------------
 
 export const getDrivers = async (season = "current") =>
@@ -177,21 +245,6 @@ export const getConstructorCareer = async (constructorId) => {
     count(`${base}/drivers.json`),
   ]);
   return { races, wins, poles, drivers };
-};
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// Long sequential runs eventually hit Jolpica's rate limit; back off and retry that one request
-// instead of failing (and later restarting) the whole run.
-const getWithRetry = async (path, tries = 4) => {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await get(path);
-    } catch (err) {
-      if (attempt >= tries - 1) throw err;
-      await sleep(4000 * 2 ** attempt);
-    }
-  }
 };
 
 // Finished seasons never change, so their rows are kept in localStorage: a team's history costs

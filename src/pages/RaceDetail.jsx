@@ -1,8 +1,10 @@
+import { Suspense, lazy } from "react";
 import { Link, useParams } from "react-router-dom";
 import { LuArrowLeft, LuExternalLink, LuTimer } from "react-icons/lu";
 import { useRace, useSchedule } from "../hooks/queries";
 import { CalendarButton } from "../components/CalendarButton";
 import { CircuitMap } from "../components/CircuitMap";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { circuitLayout } from "../lib/circuits";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
@@ -19,6 +21,8 @@ import {
 } from "../components/ui";
 import { useI18n } from "../i18n/LanguageContext";
 import { useDataLabels } from "../i18n/data";
+
+const RaceStory = lazy(() => import("../components/RaceStory"));
 
 const DATE_OPTS = { weekday: "short", day: "numeric", month: "long", year: "numeric" };
 
@@ -341,6 +345,20 @@ function RaceDetail() {
             </p>
           )}
         </Card>
+
+        {results.length > 0 && (
+          <ErrorBoundary titleAs="p">
+            <Suspense
+              fallback={
+                <Card title={t("races.story.title")}>
+                  <Skeleton className="h-24 w-full" />
+                </Card>
+              }
+            >
+              <RaceStory race={race} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
 
         {sprint.length > 0 && (
           <Card title={t("races.race.sprintResult")} bodyClassName="py-3">
