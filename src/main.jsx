@@ -42,7 +42,9 @@ const persistOptions = {
   // Bump when a stored query's data shape changes; older caches are then dropped.
   buster: "1",
   dehydrateOptions: {
-    shouldDehydrateQuery: (query) => query.state.status === "success" && query.meta?.persist === true,
+    // `provisional`: a race story whose laps aren't all published yet; saving it would hide them for a week.
+    shouldDehydrateQuery: (query) =>
+      query.state.status === "success" && query.meta?.persist === true && !query.state.data?.provisional,
   },
 };
 
